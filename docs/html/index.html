@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teufelswagen – Dokumentation</title><style>
+:root { --bg:#1c140f; --panel:#2a1d15; --line:#5a3417; --txt:#eedbb3; --dim:#a89880; --or:#ff8c26; --gold:#ffd060; --blue:#7fa0ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.6 system-ui, "Segoe UI", sans-serif; }
+a { color:var(--or); }
+header { background:#140e0a; border-bottom:6px solid; border-image:repeating-linear-gradient(-45deg,#e6a619 0 18px,#141210 18px 36px) 6; padding:18px 28px; display:flex; gap:20px; align-items:center; }
+header img { height:90px; }
+header .meta { color:var(--dim); }
+.wrap { display:flex; }
+nav { width:270px; flex:none; position:sticky; top:0; height:100vh; overflow:auto; padding:18px; background:#170f0b; border-right:1px solid var(--line); font-size:14px; }
+nav h2 { font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--dim); margin:18px 0 6px; }
+nav a { display:block; text-decoration:none; padding:2px 0; color:var(--txt); }
+nav a:hover { color:var(--or); }
+main { padding:24px 40px 80px; max-width:1100px; min-width:0; }
+h1,h2,h3 { color:var(--or); font-family:Impact, "Bebas Neue", "Oswald", system-ui, sans-serif; letter-spacing:.02em; font-weight:700; }
+h1 { font-size:40px; margin:.2em 0; } h2 { font-size:30px; border-bottom:2px solid var(--line); padding-bottom:4px; margin-top:1.6em; }
+h3 { font-size:22px; } h4 { color:var(--gold); margin:18px 0 6px; }
+code, pre { font-family:"JetBrains Mono","DejaVu Sans Mono",monospace; font-size:.9em; }
+:not(pre) > code { background:#120c08; padding:1px 5px; border-radius:3px; color:#ffcf99; }
+pre { background:#120c08; border:1px solid var(--line); padding:12px 14px; overflow:auto; border-radius:4px; }
+table { border-collapse:collapse; margin:10px 0; width:100%; }
+th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+th { background:var(--panel); color:var(--gold); }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px; }
+.shots img { width:100%; border:1px solid var(--line); border-radius:4px; }
+.script { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px 20px 14px; margin:18px 0; }
+.script h3 { margin:.6em 0 .2em; } .ext { color:var(--dim); font-size:15px; font-family:system-ui,sans-serif; font-weight:400; }
+dl.members dt { margin-top:10px; } dl.members dd { margin:2px 0 0 22px; }
+.doc { margin:2px 0; color:var(--txt); } .val { color:var(--dim); }
+.inner { border-left:3px solid var(--line); padding-left:14px; margin-top:14px; }
+footer { color:var(--dim); font-size:13px; margin-top:40px; }
+</style></head>
+<body>
+<header><img src="../logo.png" alt="Teufelswagen"><div><div class="meta">Code-Dokumentation · Godot 4.7 · MIT-Lizenz</div></div></header>
+<div class="wrap">
+<nav>
+<h2>Handbuch</h2><a href="#grundprinzipien">Grundprinzipien</a><a href="#projektstruktur">Projektstruktur</a><a href="#ablauf-und-szenenfluss">Ablauf und Szenenfluss</a><a href="#autoloads">Autoloads</a><a href="#datenmodell">Datenmodell</a><a href="#item-system-diablo-stil">Item-System (Diablo-Stil)</a><a href="#wagentypen-chassis">Wagentypen (Chassis)</a><a href="#fahrphysik-cargd-_drive">Fahrphysik (car.gd → _drive)</a><a href="#ki-cargd-_ai_input">KI (car.gd → _ai_input)</a><a href="#waffen-und-schaden">Waffen und Schaden</a><a href="#rennen-racegd">Rennen (race.gd)</a><a href="#kampagne-campaigngd-gamegd">Kampagne (campaign.gd, game.gd)</a><a href="#mehrspieler">Mehrspieler</a><a href="#strecken-trackgd">Strecken (track.gd)</a><a href="#sound-sfxgd">Sound (sfx.gd)</a><a href="#benutzeroberflache">Benutzeroberfläche</a><a href="#werkzeuge-tools">Werkzeuge (tools/)</a><a href="#erweitern">Erweitern</a><a href="#bekannte-grenzen">Bekannte Grenzen</a>
+<h2>Bilder</h2><a href="#screenshots">Screenshots</a>
+<h2>API-Referenz</h2><a href="#scripts-bullet-gd">scripts/bullet.gd</a><a href="#scripts-campaign-gd">scripts/campaign.gd</a><a href="#scripts-car-gd">scripts/car.gd</a><a href="#scripts-car_art-gd">scripts/car_art.gd</a><a href="#scripts-firepatch-gd">scripts/firepatch.gd</a><a href="#scripts-fx-gd">scripts/fx.gd</a><a href="#scripts-game-gd">scripts/game.gd</a><a href="#scripts-garage-gd">scripts/garage.gd</a><a href="#scripts-hud-gd">scripts/hud.gd</a><a href="#scripts-items-gd">scripts/items.gd</a><a href="#scripts-main-gd">scripts/main.gd</a><a href="#scripts-menu-gd">scripts/menu.gd</a><a href="#scripts-mine-gd">scripts/mine.gd</a><a href="#scripts-net-gd">scripts/net.gd</a><a href="#scripts-net_lobby-gd">scripts/net_lobby.gd</a><a href="#scripts-pickup-gd">scripts/pickup.gd</a><a href="#scripts-race-gd">scripts/race.gd</a><a href="#scripts-sfx-gd">scripts/sfx.gd</a><a href="#scripts-split_lobby-gd">scripts/split_lobby.gd</a><a href="#scripts-track-gd">scripts/track.gd</a><a href="#scripts-widgets-gd">scripts/widgets.gd</a><a href="#tools-check_scripts-gd">tools/check_scripts.gd</a><a href="#tools-check_tracks-gd">tools/check_tracks.gd</a><a href="#tools-logo-gd">tools/logo.gd</a><a href="#tools-net_test-gd">tools/net_test.gd</a><a href="#tools-screenshots-gd">tools/screenshots.gd</a><a href="#tools-smoke_test-gd">tools/smoke_test.gd</a>
+</nav>
+<main>
+<h1 id="teufelswagen-code-dokumentation">Teufelswagen – Code-Dokumentation</h1>
+<p>Diese Dokumentation beschreibt Aufbau, Datenmodell und Spielmechanik von <em>Teufelswagen</em>,
+einem Draufsicht-Rennspiel mit Waffen und Beute im Diablo-Stil, geschrieben in <strong>Godot 4.7</strong> (GDScript).
+Gespielt wird eine Kampagne über vier Ligen allein, oder zu zweit am geteilten Bildschirm oder
+mit bis zu vier Leuten im Netzwerk.
+Die Referenz aller Skripte, Funktionen und Konstanten steht in der HTML-Doku (<code>docs/html/index.html</code>).
+Sie wird aus den <code>##</code>-Kommentaren im Code erzeugt.</p>
+<h2 id="grundprinzipien">Grundprinzipien</h2>
+<ul>
+<li><strong>Keine Assets.</strong> Grafik und Sound entstehen vollständig im Code: Wagen, Strecken und Effekte werden
+  mit <code>_draw()</code> gezeichnet, Klänge beim Start synthetisiert. Das Projekt besteht nur aus Skripten.</li>
+<li><strong>Szenen im Code.</strong> Es gibt nur eine <code>.tscn</code>-Datei (<code>scenes/main.tscn</code>). Alle anderen Nodes werden in
+  <code>_ready()</code> per <code>new()</code> erzeugt. Das hält die Struktur im Code sichtbar und konfliktfrei.</li>
+<li><strong>Daten als Dictionaries.</strong> Items, Chassis und Strecken sind einfache Dictionaries in Konstanten.
+  Neue Inhalte brauchen deshalb meist nur einen weiteren Eintrag in einer Liste.</li>
+<li><strong>Skripte per <code>preload</code>.</strong> Skripte werden über <code>const X = preload(...)</code> eingebunden statt über
+  <code>class_name</code>. Dadurch gibt es keine globale Klassenregistrierung und keine Ladereihenfolge-Probleme.</li>
+</ul>
+<h2 id="projektstruktur">Projektstruktur</h2>
+<table>
+<thead>
+<tr>
+<th>Pfad</th>
+<th>Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>project.godot</code></td>
+<td>Projekteinstellungen, Autoloads <code>Game</code>, <code>Sfx</code> und <code>Net</code>, Fenstergröße 1280×720</td>
+</tr>
+<tr>
+<td><code>scenes/main.tscn</code></td>
+<td>Einzige Szene: Wurzel-Node mit <code>main.gd</code></td>
+</tr>
+<tr>
+<td><code>scripts/main.gd</code></td>
+<td>Navigation: Menü, Werkstatt, Lobbys, Rennen; baut die Splitscreen-Viewports</td>
+</tr>
+<tr>
+<td><code>scripts/menu.gd</code></td>
+<td>Hauptmenü</td>
+</tr>
+<tr>
+<td><code>scripts/game.gd</code></td>
+<td>Autoload <code>Game</code>: Kampagnenstand, Speichern/Laden, Eingabeaktionen, UI-Theme</td>
+</tr>
+<tr>
+<td><code>scripts/campaign.gd</code></td>
+<td>Kampagnendaten: Ligen, Fahrer, Bosse, Punkte, Texte</td>
+</tr>
+<tr>
+<td><code>scripts/net.gd</code></td>
+<td>Autoload <code>Net</code>: Netzwerkverbindung und Lobby-Spielerliste</td>
+</tr>
+<tr>
+<td><code>scripts/sfx.gd</code></td>
+<td>Autoload <code>Sfx</code>: synthetische Soundeffekte</td>
+</tr>
+<tr>
+<td><code>scripts/items.gd</code></td>
+<td>Item-System: Slots, Basistypen, Affixe, Unikate, Chassis, Werteberechnung</td>
+</tr>
+<tr>
+<td><code>scripts/garage.gd</code></td>
+<td>Werkstatt der Kampagne</td>
+</tr>
+<tr>
+<td><code>scripts/split_lobby.gd</code>, <code>net_lobby.gd</code></td>
+<td>Lobbys für Splitscreen und Netzwerkspiel</td>
+</tr>
+<tr>
+<td><code>scripts/widgets.gd</code></td>
+<td>Gemeinsame UI-Bausteine: Warnband, Logo-Banner, Wagen- und Streckenvorschau</td>
+</tr>
+<tr>
+<td><code>scripts/race.gd</code></td>
+<td>Ablauf eines Rennens, Ereignisse und Zustandsabgleich im Netz</td>
+</tr>
+<tr>
+<td><code>scripts/hud.gd</code></td>
+<td>Renn-HUD, Minikarte, Pause, Ergebnis</td>
+</tr>
+<tr>
+<td><code>scripts/track.gd</code></td>
+<td>Streckendaten, Geometrie, Wände, Deko</td>
+</tr>
+<tr>
+<td><code>scripts/car.gd</code></td>
+<td>Wagen: Physik, Waffen, Schaden, KI, Netzwerk-Puppe</td>
+</tr>
+<tr>
+<td><code>scripts/car_art.gd</code></td>
+<td>Zeichnet Wagen (auch für Vorschau und Logo)</td>
+</tr>
+<tr>
+<td><code>scripts/bullet.gd</code>, <code>mine.gd</code>, <code>firepatch.gd</code>, <code>pickup.gd</code></td>
+<td>Geschosse, Minen, Feuerspur, Pickups</td>
+</tr>
+<tr>
+<td><code>scripts/fx.gd</code></td>
+<td>Partikel-Effekte und schwebende Texte</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td>Hilfsskripte: Tests, Screenshots, Logo, Streckenprüfung, Doku-Generator</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>Diese Doku, HTML-Doku, Logo, Screenshots</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ablauf-und-szenenfluss">Ablauf und Szenenfluss</h2>
+<pre><code>              ┌──► garage.gd ──(start_race)──► race.gd ──(race_over)──► garage.gd
+menu.gd ──────┼──► split_lobby.gd ──(start)──► race.gd ──(race_over)──► split_lobby.gd
+              └──► net_lobby.gd ──(Net.race_requested)──► race.gd ──► net_lobby.gd
+</code></pre>
+<p><code>main.gd</code> hält immer genau einen Bildschirm in <code>current</code> und tauscht ihn aus. Jedes Rennen wird aus
+einer <strong>Rennkonfiguration</strong> gebaut, egal aus welchem Modus:</p>
+<pre><code class="language-gdscript">{
+    &quot;mode&quot;: &quot;campaign&quot;,   # &quot;campaign&quot;, &quot;split&quot; oder &quot;net&quot;
+    &quot;track&quot;: 3,           # Index in TrackScript.TRACKS
+    &quot;laps&quot;: 3,
+    &quot;level&quot;: 5,           # Stufe von Beute und Gegnern
+    &quot;entrants&quot;: [         # Startaufstellung, vorne zuerst
+        {&quot;name&quot;: &quot;Rostzahn&quot;, &quot;kind&quot;: &quot;ai&quot;, &quot;color&quot;: Color(...), &quot;chassis&quot;: &quot;truck&quot;,
+         &quot;equip&quot;: {...}, &quot;diff&quot;: 0.88, &quot;hp_mult&quot;: 1.2, &quot;ai_skill&quot;: 0.95},
+        {&quot;name&quot;: &quot;Du&quot;, &quot;kind&quot;: &quot;human&quot;, &quot;input&quot;: &quot;&quot;, &quot;peer&quot;: 1, &quot;equip&quot;: {...}, ...},
+    ],
+}
+</code></pre>
+<ul>
+<li><strong>Kampagne:</strong> <code>Game.campaign_race_cfg()</code> erzeugt die Konfiguration aus Liga und Ausrüstung.</li>
+<li><strong>Splitscreen:</strong> <code>split_lobby.gd</code> baut zwei menschliche Teilnehmer mit den Eingabepräfixen <code>p1_</code> und <code>p2_</code>.</li>
+<li><strong>Netzwerk:</strong> Der Host baut sie in <code>Net.start_race()</code> und schickt sie per RPC an alle.</li>
+</ul>
+<p>Das Rennen heißt immer <code>Race</code> und hängt direkt unter <code>/root/Main</code>. So stimmen die Node-Pfade auf allen
+Rechnern überein, und RPCs auf dem Rennen erreichen ihr Gegenstück.</p>
+<h2 id="autoloads">Autoloads</h2>
+<h3 id="game-gamegd">Game (<code>game.gd</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>money</code></td>
+<td>Geld</td>
+</tr>
+<tr>
+<td><code>race_count</code></td>
+<td>insgesamt gefahrene Kampagnenrennen</td>
+</tr>
+<tr>
+<td><code>inventory</code></td>
+<td>Kofferraum (Liste von Items)</td>
+</tr>
+<tr>
+<td><code>equipped</code></td>
+<td>Slot → Item oder <code>null</code></td>
+</tr>
+<tr>
+<td><code>shop</code></td>
+<td>Schwarzmarkt-Angebot (Items mit zusätzlichem <code>price</code>)</td>
+</tr>
+<tr>
+<td><code>chassis</code>, <code>owned_chassis</code></td>
+<td>gefahrener und gekaufte Wagentypen</td>
+</tr>
+<tr>
+<td><code>league</code>, <code>league_race</code>, <code>points</code></td>
+<td>aktuelle Liga, Rennen in der Saison, Punktetabelle</td>
+</tr>
+<tr>
+<td><code>final_stage</code>, <code>campaign_won</code></td>
+<td>Finale erreicht bzw. gewonnen</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>Nachricht der Rennleitung, die die Werkstatt beim nächsten Öffnen zeigt</td>
+</tr>
+</tbody>
+</table>
+<p><code>level()</code> ist die Stufe des nächsten Rennens: Grundstufe der Liga plus Rennen der Saison.
+Sie bestimmt die Stärke von Gegnern und Beute.</p>
+<p><strong>Speichern:</strong> <code>save_game()</code> schreibt den Kampagnenstand als JSON nach <code>user://teufelswagen_save.json</code>
+(<code>save_path</code>). Die Werkstatt speichert bei jeder Änderung, das Rennen nach der Auswertung.
+<code>load_game()</code> liest ihn zurück; <code>_fix_item()</code> wandelt dabei Zahlen, die JSON als Gleitkomma liefert,
+wieder in Ganzzahlen. Testwerkzeuge setzen <code>save_path</code> um, damit der echte Spielstand unberührt bleibt.</p>
+<p><strong>Eingabe:</strong> <code>Game</code> legt drei Sätze von Eingabeaktionen an (<code>gas</code>, <code>brake</code>, <code>left</code>, <code>right</code>, <code>fire</code>,
+<code>mine</code>, <code>nitro</code>, <code>pause</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Präfix</th>
+<th>Verwendung</th>
+<th>Tastatur</th>
+<th>Gamepad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ohne</td>
+<td>Kampagne, Netzwerk</td>
+<td>WASD und Pfeile, Leertaste, E/Strg, Shift, Esc</td>
+<td>jedes</td>
+</tr>
+<tr>
+<td><code>p1_</code></td>
+<td>Splitscreen Spieler 1</td>
+<td>WASD, Leertaste, E, linke Shift</td>
+<td>Gamepad 1</td>
+</tr>
+<tr>
+<td><code>p2_</code></td>
+<td>Splitscreen Spieler 2</td>
+<td>Pfeile, rechte Strg, rechte Shift, Enter</td>
+<td>Gamepad 2</td>
+</tr>
+</tbody>
+</table>
+<p>Gamepad: RT Gas, LT Bremse, linker Stick oder Steuerkreuz lenken, A schießen, B Mine, X oder RB Nitro, Start Pause.</p>
+<p>Außerdem liefert <code>Game</code> mit <code>make_theme()</code> das gemeinsame UI-Theme und mit <code>title_font()</code> die Titelschrift.
+<code>arena_loadout(waffe)</code> ist die einheitliche Ausrüstung für Splitscreen und Netzwerk.</p>
+<h3 id="net-netgd">Net (<code>net.gd</code>)</h3>
+<p>Verwaltet die ENet-Verbindung (Port 24680, UDP, höchstens 4 Spieler) und die Spielerliste der Lobby.
+<code>host()</code> und <code>join(adresse)</code> bauen die Verbindung auf, <code>leave()</code> trennt sie. <code>players</code> ordnet jeder
+Peer-ID Name, Chassis und Waffe zu; der Host verteilt die Liste per <code>_sync_roster</code>. Signale:
+<code>roster_changed</code>, <code>joined</code>, <code>connection_failed</code>, <code>connection_lost</code>, <code>race_requested(cfg)</code>.</p>
+<h3 id="sfx-sfxgd">Sfx (<code>sfx.gd</code>)</h3>
+<p><code>Sfx.play(name, pos = null, vol = 0, pitch = 1)</code> spielt einen Effekt ab. Mit <code>pos</code> klingt er räumlich
+(<code>AudioStreamPlayer2D</code>; Hörer ist die aktuelle <code>Camera2D</code>), sonst direkt. Pro Effekt gibt es einen
+Mindestabstand (<code>MIN_GAP</code>), damit Dauerfeuer nicht übersteuert. <code>engine_stream</code> und <code>skid_stream</code> sind
+Endlosschleifen für Motor und Reifenquietschen, die jeder Wagen selbst abspielt. Taste <strong>M</strong> schaltet stumm.</p>
+<h2 id="datenmodell">Datenmodell</h2>
+<h3 id="item">Item</h3>
+<pre><code class="language-gdscript">{
+    &quot;slot&quot;: &quot;Waffe&quot;,            # Waffe, Motor, Reifen, Panzerung, Heck, Talisman
+    &quot;base&quot;: &quot;Nietkanone&quot;,       # Basistyp aus Items.BASES
+    &quot;name&quot;: &quot;Gnade der Witwe&quot;,  # Anzeigename
+    &quot;rarity&quot;: 3,                # 0 Schrott, 1 Magisch, 2 Selten, 3 Legendär
+    &quot;level&quot;: 5,                 # Stufe beim Erzeugen
+    &quot;weapon&quot;: &quot;cannon&quot;,         # nur bei Waffen: mg, shotgun, cannon
+    &quot;implicit&quot;: {&quot;damage&quot;: 0},  # feste Werte des Basistyps
+    &quot;affixes&quot;: [{&quot;stat&quot;: &quot;crit&quot;, &quot;value&quot;: 8.0}],
+    &quot;special&quot;: &quot;explosive&quot;,     # legendärer Effekt oder &quot;&quot;
+    &quot;value&quot;: 444,               # Schrottwert in $
+}
+</code></pre>
+<h3 id="werte-stats">Werte (Stats)</h3>
+<p><code>Items.compute_stats(equip, chassis_id)</code> liefert ein Dictionary mit diesen Schlüsseln:</p>
+<table>
+<thead>
+<tr>
+<th>Schlüssel</th>
+<th>Bedeutung</th>
+<th>Grundwert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_speed</code></td>
+<td>Höchstgeschwindigkeit (px/s)</td>
+<td>520</td>
+</tr>
+<tr>
+<td><code>accel</code></td>
+<td>Beschleunigung (px/s²)</td>
+<td>620</td>
+</tr>
+<tr>
+<td><code>handling</code></td>
+<td>Drehrate (rad/s)</td>
+<td>3,0</td>
+</tr>
+<tr>
+<td><code>grip</code></td>
+<td>Dämpfung der Querbewegung; weniger = mehr Drift</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>armor</code></td>
+<td>maximale Panzerung (Lebenspunkte)</td>
+<td>120</td>
+</tr>
+<tr>
+<td><code>damage</code></td>
+<td>Grundschaden pro Kugel</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>fire_rate</code></td>
+<td>Schuss/s (MG); andere Waffen skalieren davon</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>fire_rate_pct</code></td>
+<td>Feuerrate in % (wird in <code>fire_rate</code> eingerechnet)</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>crit</code></td>
+<td>Krit-Chance in %; Krits machen doppelten Schaden</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>lifesteal</code></td>
+<td>Anteil des verursachten Schadens als Reparatur (%)</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>mines</code>, <code>mine_damage</code></td>
+<td>Minen pro Rennen und deren Schaden</td>
+<td>1, 40</td>
+</tr>
+<tr>
+<td><code>nitro</code></td>
+<td>Nitro in Sekunden</td>
+<td>1,5</td>
+</tr>
+<tr>
+<td><code>ram</code></td>
+<td>Rammschaden-Basis</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>regen</code></td>
+<td>Reparatur pro Sekunde</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>luck</code></td>
+<td>Plünderglück in % (bessere Seltenheit)</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>weapon</code>, <code>specials</code>, <code>chassis</code></td>
+<td>Waffentyp, Liste legendärer Effekte, Chassis-ID</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p>Reihenfolge der Berechnung: Grundwerte → Chassis-Modifikatoren → implizite Werte → Affixe →
+Feuerrate-Prozent einrechnen → Mindestwerte erzwingen.</p>
+<h2 id="item-system-diablo-stil">Item-System (Diablo-Stil)</h2>
+<ul>
+<li><strong>Seltenheit:</strong> <code>roll_rarity()</code> würfelt <code>randf() × (1 + luck/100) + level × 0,01</code>.
+  Über 0,5 ist das Teil magisch, über 0,85 selten, über 0,975 legendär.</li>
+<li><strong>Affixe:</strong> Magische Teile haben 1–2 Affixe, seltene 3–4. Welche Affixe möglich sind,
+  legt <code>SLOT_AFFIXES</code> je Slot fest. Werte werden aus <code>STAT_INFO</code> gewürfelt und steigen pro Stufe um 12 %.</li>
+<li><strong>Namen:</strong> Magische Teile heißen „Präfix-Basis Suffix“, zum Beispiel <em>Schlangen-Pneus der Kurvenhexe</em>.
+  Präfixe sind Wortbausteine wie „Höllen-“, damit keine deutsche Beugung nötig ist.
+  Seltene Teile bekommen einen Fantasienamen aus zwei Silbenlisten (<em>Dieselkuss</em>).</li>
+<li><strong>Unikate:</strong> <code>UNIQUES</code> sind legendäre Teile mit festen Affixen und einem Spezialeffekt:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Effekt</th>
+<th>Wirkung</th>
+<th>Umsetzung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>explosive</code></td>
+<td>Geschosse explodieren</td>
+<td><code>bullet.gd</code> ruft <code>race.explosion()</code></td>
+</tr>
+<tr>
+<td><code>doublebarrel</code></td>
+<td>zwei Läufe</td>
+<td><code>car._shoot()</code> feuert zwei Spuren</td>
+</tr>
+<tr>
+<td><code>phoenix</code></td>
+<td>einmalige Wiederbelebung mit 50 %</td>
+<td><code>car.take_damage()</code></td>
+</tr>
+<tr>
+<td><code>flametrail</code></td>
+<td>Nitro hinterlässt Feuer</td>
+<td><code>car._physics_process()</code> erzeugt <code>firepatch.gd</code></td>
+</tr>
+<tr>
+<td><code>goldrush</code></td>
+<td>doppeltes Kopfgeld</td>
+<td><code>race.on_car_destroyed()</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Beutequellen:</strong> Zerstörte Gegner lassen mit 75 % Wahrscheinlichkeit ein Teil ihrer eigenen
+  Ausrüstung fallen, dazu eventuell ein Zufallsteil (abhängig vom Plünderglück). Kisten mit „?“ auf der
+  Strecke enthalten ebenfalls Zufallsteile. Gefundene Teile landen sofort im Kofferraum.</li>
+</ul>
+<h2 id="wagentypen-chassis">Wagentypen (Chassis)</h2>
+<p><code>Items.CHASSIS</code> definiert je Wagentyp Größe, Preis, Motor-Tonhöhe und Wertänderungen:</p>
+<table>
+<thead>
+<tr>
+<th>Wagen</th>
+<th>Preis</th>
+<th>Charakter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rostlaube</td>
+<td>–</td>
+<td>ausgewogen</td>
+</tr>
+<tr>
+<td>Sandfloh</td>
+<td>$500</td>
+<td>schnell und wendig, wenig Panzerung</td>
+</tr>
+<tr>
+<td>Ackergaul</td>
+<td>$600</td>
+<td>robust, griffig, eine Mine extra</td>
+</tr>
+<tr>
+<td>Leichenwagen</td>
+<td>$900</td>
+<td>sehr schnell auf Geraden, träge Lenkung, Krit-Bonus</td>
+</tr>
+<tr>
+<td>Monstertruck</td>
+<td>$1400</td>
+<td>viel Panzerung und Rammschaden, langsam</td>
+</tr>
+</tbody>
+</table>
+<p>Jeder Kampagnenfahrer hat ein festes Chassis (<code>Campaign.DRIVERS</code>). <code>car_art.gd</code> zeichnet für jeden Typ eine eigene Form.</p>
+<h2 id="fahrphysik-cargd-_drive">Fahrphysik (<code>car.gd → _drive</code>)</h2>
+<p>Arcade-Driftmodell ohne Physik-Engine-Kräfte:</p>
+<ol>
+<li>Die Geschwindigkeit wird in <strong>Längsanteil</strong> <code>fs</code> (entlang der Fahrzeugachse) und <strong>Queranteil</strong> <code>ls</code> zerlegt.</li>
+<li>Gas, Bremse und Rückwärtsgang ändern nur <code>fs</code>. Nitro erhöht Höchstgeschwindigkeit (×1,45) und Beschleunigung (×2).</li>
+<li>Der Queranteil wird pro Frame um <code>1 − e^(−grip·dt)</code> abgebaut. Was nicht abgebaut wird, ist Drift.</li>
+<li>Gelenkt wird über die Rotation, skaliert mit dem Tempo. Im Stand dreht der Wagen nicht, rückwärts lenkt er umgekehrt.</li>
+<li><code>move_and_slide()</code> (CharacterBody2D, <code>MOTION_MODE_FLOATING</code>) übernimmt die Kollisionen.
+   <code>_handle_collisions()</code> berechnet anschließend Ramm- und Wandschaden aus der Aufprallgeschwindigkeit.</li>
+</ol>
+<p>Ab einem Queranteil von 110 px/s gilt der Wagen als driftend: Dann entstehen Bremsspuren, und beim Spieler quietschen die Reifen.</p>
+<h2 id="ki-cargd-_ai_input">KI (<code>car.gd → _ai_input</code>)</h2>
+<ul>
+<li><strong>Linie:</strong> Die KI zielt auf einen Stützpunkt <code>4 + Tempo/70</code> Punkte voraus, seitlich um <code>lane_offset</code>
+  versetzt. Der Versatz wechselt alle 2–5 s, dadurch fahren die Gegner nicht in einer Kolonne.</li>
+<li><strong>Kurven:</strong> Sie vergleicht die Richtung zweier Abschnitte voraus. Ist die Kurve scharf und das Tempo
+  hoch, bremst sie leicht.</li>
+<li><strong>Festgefahren:</strong> Liegt das Tempo länger als 1 s unter 50 px/s, setzt sie 0,9 s zurück und lenkt dabei gegen.</li>
+<li><strong>Kampf:</strong> Steht ein Gegner in Reichweite und in einem Kegel von ±0,22 rad vor ihr, feuert sie Salven
+  von 0,4–0,9 s mit Pausen von 0,6–1,4 s. Folgt jemand dicht dahinter, legt sie gelegentlich Minen.</li>
+<li><strong>Nitro:</strong> Auf Geraden zündet sie gelegentlich Nitro.</li>
+<li><strong>Schwierigkeit:</strong> Jede Liga hat einen Faktor <code>diff</code> (0,88 bis 1,12 im Finale) auf Topspeed und Schaden
+  der Gegner. Bosse haben 20 % mehr Panzerung, der Gehörnte 60 %. Die Ausrüstung wächst mit der Stufe;
+  Bosse bekommen bessere Teile (<code>Campaign.ai_loadout</code>).</li>
+</ul>
+<h2 id="waffen-und-schaden">Waffen und Schaden</h2>
+<table>
+<thead>
+<tr>
+<th>Waffe</th>
+<th>Feuerrate</th>
+<th>Kugeln</th>
+<th>Schaden</th>
+<th>Reichweite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MG</td>
+<td><code>fire_rate</code></td>
+<td>1</td>
+<td><code>damage</code></td>
+<td>ca. 630 px</td>
+</tr>
+<tr>
+<td>Schrot</td>
+<td>22 %</td>
+<td>6 (Streuung ±0,3)</td>
+<td>90 % je Kugel</td>
+<td>ca. 300 px</td>
+</tr>
+<tr>
+<td>Kanone</td>
+<td>28 %</td>
+<td>1</td>
+<td>320 %</td>
+<td>ca. 900 px</td>
+</tr>
+</tbody>
+</table>
+<p>Geschosse (<code>bullet.gd</code>) sind Node2D mit <strong>Raycast pro Frame</strong>. Dadurch fliegen sie nicht durch die
+dünnen Segmentwände. Minen und Feuer prüfen einfach den Abstand zu den Wagen; Area2D wird nicht benutzt.
+<code>race.explosion()</code> verteilt Flächenschaden mit Abfall zum Rand hin und schubst Wagen weg.</p>
+<h2 id="rennen-racegd">Rennen (<code>race.gd</code>)</h2>
+<ul>
+<li><strong>Ebenen:</strong> Strecke → Bremsspuren → <code>ground</code> (Pickups, Minen, Feuer) → <code>car_layer</code> → <code>fx_layer</code> (Kugeln, Partikel, Texte).</li>
+<li><strong>Fortschritt:</strong> Jeder Wagen merkt sich seinen nächsten Stützpunkt (<code>path_idx</code>) und seine Runde.
+  <code>car._update_progress()</code> sucht nur in einem kleinen Fenster um den letzten Punkt. Ein Überlauf über
+  das Listenende zählt als Runde. Abkürzungen sind so nicht möglich.</li>
+<li><strong>Wertung:</strong> <code>standings()</code> sortiert erst nach Zielankunft, dann nach Fortschritt, zuletzt kommen die Wracks.</li>
+<li><strong>Belohnung (Kampagne):</strong> Preisgeld 700/400/200/50 × Liga-Faktor (1 bis 5), aber nur bei Zielankunft;
+  der Sieg im Finale bringt $5000. Dazu Kopfgeld <code>60 + 20 × level</code> pro Abschuss und Geld von Münzen.
+  In Splitscreen und Netzwerk gibt es kein Geld und keine Beute; gezählt werden Platz und Abschüsse.</li>
+<li><strong>Rennende:</strong> Sind alle menschlichen Fahrer im Ziel oder zerlegt, endet das Rennen nach 2,5 s.</li>
+<li><strong>Pickups:</strong> Am Anfang liegen 7 auf der Strecke, danach werden alle 3,5 s welche nachgelegt (höchstens 8).
+  Neue Pickups erscheinen nie in der Nähe eines Wagens.</li>
+</ul>
+<h2 id="kampagne-campaigngd-gamegd">Kampagne (<code>campaign.gd</code>, <code>game.gd</code>)</h2>
+<p>Die Kampagne besteht aus vier Ligen zu je vier Rennen und einem Finale:</p>
+<table>
+<thead>
+<tr>
+<th>Liga</th>
+<th>Grundstufe</th>
+<th>Preis-Faktor</th>
+<th>Gegner-Faktor</th>
+<th>Boss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Schrottliga</td>
+<td>1</td>
+<td>1,0</td>
+<td>0,88</td>
+<td>Rostzahn</td>
+</tr>
+<tr>
+<td>Blechliga</td>
+<td>4</td>
+<td>1,8</td>
+<td>0,95</td>
+<td>Witwe Krähe</td>
+</tr>
+<tr>
+<td>Stahlliga</td>
+<td>7</td>
+<td>3,0</td>
+<td>1,0</td>
+<td>Der Kaplan</td>
+</tr>
+<tr>
+<td>Höllenliga</td>
+<td>10</td>
+<td>5,0</td>
+<td>1,05</td>
+<td>Der Ölbaron</td>
+</tr>
+<tr>
+<td>Finale „Das Teufelsrennen“</td>
+<td>14</td>
+<td>$5000</td>
+<td>1,12</td>
+<td>Der Gehörnte</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Jede Liga hat vier Rivalen und einen Boss. Pro Rennen treten drei davon an; der Boss fährt immer im
+  letzten Saisonrennen und sonst mit 35 % Wahrscheinlichkeit.</li>
+<li>Punkte nach Platz: 10, 6, 3, 1. Wer am Saisonende unter den ersten zwei (<code>PROMOTE</code>) der Tabelle
+  steht, steigt auf. Sonst beginnt die Saison derselben Liga von vorn, Geld und Ausrüstung bleiben.</li>
+<li>Nach der Höllenliga folgt das Finale: ein Rennen auf dem Ölfeld allein gegen den Gehörnten. Eine
+  Niederlage kann beliebig oft wiederholt werden. Danach kann man in der Höllenliga weiterfahren.</li>
+<li><code>Game.apply_campaign_result(reihenfolge, im_ziel)</code> bucht alles und setzt <code>message</code> für die Werkstatt.</li>
+</ul>
+<h2 id="mehrspieler">Mehrspieler</h2>
+<h3 id="splitscreen">Splitscreen</h3>
+<p><code>main.gd</code> legt bei zwei lokalen Spielern ein <code>HBoxContainer</code> mit zwei <code>SubViewportContainer</code>n an.
+Beide <code>SubViewport</code>s teilen sich die <code>world_2d</code> des Hauptfensters, sehen also dieselbe Spielwelt.
+Das Rennen erzeugt für jeden lokalen Wagen eine <strong>Ansicht</strong> (<code>race.views</code>) aus eigener <code>Camera2D</code> und
+eigenem HUD und hängt sie in den jeweiligen Viewport. Kamerawackeln, schwebende Texte und Log-Zeilen
+gehen nur an die Ansicht des betroffenen Wagens. Nur das HUD von Spieler 1 reagiert auf die Pausetaste.</p>
+<h3 id="netzwerk">Netzwerk</h3>
+<p>Der Host ist <strong>autoritativ</strong>: Nur er simuliert Physik, KI, Schaden und Pickups. Clients sind reine Anzeige.</p>
+<ol>
+<li><strong>Start:</strong> <code>Net.start_race()</code> schickt die Konfiguration an alle (<code>_begin</code>). Jeder baut das Rennen;
+   Clients melden sich mit <code>net_ready</code>. Der Host wartet höchstens 12 s auf alle, dann beginnt der Countdown.</li>
+<li><strong>Eingabe:</strong> Der Wagen eines Clients liest dort die Tasten und schickt sie jeden Physikschritt per
+   <code>net_input</code> (unzuverlässig) an den Host. Dort übernimmt <code>car._remote_input()</code> sie wie eine eigene Eingabe.</li>
+<li><strong>Zustand:</strong> Jeden zweiten Physikschritt schickt der Host ein <code>PackedFloat32Array</code> mit 14 Werten pro
+   Wagen (<code>net_snapshot</code>): Position, Drehung, Tempo, Panzerung, Nitro, Minen, Runde, Stützpunkt,
+   Statusbits, Platz, Abschüsse. Auf dem Client gleitet <code>car._puppet()</code> weich zum neuen Zustand.</li>
+<li><strong>Ereignisse:</strong> Alles Sichtbare und Hörbare läuft über <code>race.ev(art, argumente, für_wagen)</code>.
+   Offline wird es direkt angezeigt; der Host zeigt es selbst an und schickt es per <code>net_event</code> an die
+   Clients. Clients erzeugen nie selbst Ereignisse.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Ereignis</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>explosion</code>, <code>sparks</code>, <code>float</code>, <code>sfx</code>, <code>shake</code></td>
+<td>Effekte, Texte, Klänge, Kamerawackeln</td>
+</tr>
+<tr>
+<td><code>log</code>, <code>big</code></td>
+<td>Log-Zeile bzw. großer Text im HUD</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>Ergebnisfenster (beendet das Rennen auch beim Client)</td>
+</tr>
+<tr>
+<td><code>shot</code></td>
+<td>Client: Geschoss nur zur Anzeige (<code>visual_only</code>)</td>
+</tr>
+<tr>
+<td><code>pickup_add</code>, <code>mine_add</code>, <code>fire_add</code>, <code>obj_del</code></td>
+<td>Client: Pickups, Minen und Feuer anlegen oder entfernen (über <code>net_id</code>)</td>
+</tr>
+<tr>
+<td><code>destroyed</code></td>
+<td>Client: Wagen wird zum Wrack</td>
+</tr>
+</tbody>
+</table>
+<p>Verlässt ein Client das Rennen oder bricht die Verbindung ab, scheidet sein Wagen beim Host aus
+(<code>on_peer_left</code>). Verliert ein Client den Host, kehrt er ins Hauptmenü zurück.</p>
+<h2 id="strecken-trackgd">Strecken (<code>track.gd</code>)</h2>
+<p>Eine Strecke ist eine <strong>geschlossene Liste von Kontrollpunkten</strong>. Daraus entsteht:</p>
+<ol>
+<li>ein Catmull-Rom-Spline mit 16 Punkten pro Abschnitt (<code>_spline</code>),</li>
+<li>eine Neuverteilung auf gleichmäßige 40 px Abstand (<code>_resample</code>), die Mittellinie <code>path</code>,</li>
+<li>Normalen je Stützpunkt, daraus Fahrbahnränder, Kollisionswände (<code>ConcavePolygonShape2D</code>) und Zeichnung.</li>
+</ol>
+<p>Die Fahrbahn ist 230 px breit. Damit die Ränder nicht ineinanderklappen, muss der Kurvenradius überall
+<strong>mindestens 150 px</strong> betragen. Nicht benachbarte Streckenteile brauchen <strong>mindestens 330 px</strong> Abstand
+zueinander. <code>tools/check_tracks.gd</code> prüft beides.</p>
+<p><strong>Umgebungen</strong> (<code>THEMES</code>) legen Bodenfarben, Deko-Auswahl, Deko-Menge und Ölflecken fest:
+<code>sand</code>, <code>salt</code>, <code>canyon</code>, <code>junk</code>, <code>oil</code>. Die Deko wird mit einem festen Seed pro Strecke gewürfelt
+und sieht deshalb jedes Mal gleich aus.</p>
+<p>Mitgelieferte Strecken: Staubschüssel, Knochenpass, Rostkessel, Salzpfanne, Rote Schlucht, Schrottplatz, Ölfeld.</p>
+<h2 id="sound-sfxgd">Sound (<code>sfx.gd</code>)</h2>
+<p>Alle Klänge entstehen in <code>_build()</code> aus zwei Generatoren:</p>
+<ul>
+<li><code>_gen(dauer, f0, f1, ton, rauschen, abklingen, tiefpass, anstieg, welle)</code>: ein Ton mit
+  exponentiellem Frequenzverlauf, gemischt mit tiefpassgefiltertem Rauschen. Daraus entstehen Schüsse,
+  Explosionen, Treffer und Aufpralle.</li>
+<li><code>_notes(frequenzen, dauern, welle, abklingen)</code>: kurze Melodien im Retro-Stil für Pickups, Beute, Countdown und Ziel.</li>
+</ul>
+<p>Motor und Reifen sind Schleifen. Ihre Länge ist ein ganzzahliges Vielfaches aller enthaltenen
+Perioden, deshalb gibt es an der Nahtstelle kein Knacken. Die Motor-Tonhöhe folgt dem Tempo und dem Chassis.</p>
+<h2 id="benutzeroberflache">Benutzeroberfläche</h2>
+<ul>
+<li><strong>Hauptmenü (<code>menu.gd</code>):</strong> Kampagne fortsetzen oder neu beginnen, Splitscreen, Netzwerkspiel, Beenden.</li>
+<li><strong>Werkstatt (<code>garage.gd</code>):</strong> Ausrüstungsplätze, Kofferraum, Schwarzmarkt mit Ligatabelle und
+  Infospalte mit Wagen- und Streckenvorschau des nächsten Rennens. Nachrichten der Rennleitung
+  (Liga-Intro, Aufstieg, Finale) erscheinen als Fenster. Ist ein Teil gewählt, zeigt die Infospalte den Tooltip und mit
+  <code>Items.compare_bbcode()</code> die Wertänderung beim Ausrüsten.</li>
+<li><strong>Lobbys (<code>split_lobby.gd</code>, <code>net_lobby.gd</code>):</strong> Wagen und Waffe je Spieler, Strecke, Runden und
+  Zahl der KI-Gegner. Im Netzwerk wählt nur der Host die Renneinstellungen.</li>
+<li><strong>HUD (<code>hud.gd</code>):</strong> CanvasLayer mit <code>PROCESS_MODE_ALWAYS</code>, damit Pause und Ergebnis auch bei
+  angehaltenem Spiel bedienbar sind. Jedes HUD folgt seinem Wagen (<code>car</code>). Im Netzwerkspiel hält die
+  Pause das Spiel nicht an, sie öffnet nur das Menü. Die Anker setzt <code>_anchor()</code>, sodass das Layout bei jeder Fenstergröße passt.</li>
+</ul>
+<h2 id="werkzeuge-tools">Werkzeuge (<code>tools/</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Datei</th>
+<th>Aufruf</th>
+<th>Zweck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check_scripts.gd</code></td>
+<td><code>godot --headless --path . --script res://tools/check_scripts.gd</code></td>
+<td>kompiliert alle Skripte und meldet Fehler</td>
+</tr>
+<tr>
+<td><code>check_tracks.gd</code></td>
+<td><code>godot --headless --path . --script res://tools/check_tracks.gd</code></td>
+<td>prüft Kurvenradien und Abstände aller Strecken</td>
+</tr>
+<tr>
+<td><code>smoke_test.gd</code></td>
+<td><code>godot --headless --path . --fixed-fps 60 --script res://tools/smoke_test.gd</code></td>
+<td>fährt Kampagnenrennen und ein Splitscreen-Rennen per Autopilot</td>
+</tr>
+<tr>
+<td><code>net_test.gd</code></td>
+<td>zwei Prozesse: <code>… --max-fps 60 --script res://tools/net_test.gd -- host</code> bzw. <code>-- client</code></td>
+<td>Netzwerkrennen zweier Instanzen über localhost</td>
+</tr>
+<tr>
+<td><code>screenshots.gd</code></td>
+<td><code>godot --path . --fixed-fps 60 --script res://tools/screenshots.gd</code></td>
+<td>erzeugt <code>docs/screenshots/*.png</code></td>
+</tr>
+<tr>
+<td><code>logo.gd</code></td>
+<td><code>godot --path . --script res://tools/logo.gd</code></td>
+<td>erzeugt <code>docs/logo.png</code> und <code>icon.png</code></td>
+</tr>
+<tr>
+<td><code>gen_docs.py</code></td>
+<td><code>python3 tools/gen_docs.py</code></td>
+<td>erzeugt <code>docs/html/index.html</code> aus dieser Datei und den Code-Kommentaren</td>
+</tr>
+</tbody>
+</table>
+<h2 id="erweitern">Erweitern</h2>
+<p><strong>Neue Strecke:</strong> In <code>track.gd</code> einen Eintrag zu <code>TRACKS</code> hinzufügen. Der Eintrag braucht Name,
+Umgebung, Beschreibung und Kontrollpunkte. Die Punkte laufen im Uhrzeigersinn und haben etwa 400–800 px
+Abstand. Gestartet wird bei Punkt 0 in Richtung Punkt 1, die Startgerade sollte also gerade sein.
+Danach <code>check_tracks.gd</code> ausführen.</p>
+<p><strong>Neues Unikat:</strong> Einen Eintrag zu <code>Items.UNIQUES</code> hinzufügen. Für einen neuen Spezialeffekt einen
+Text in <code>SPECIALS</code> ergänzen und die Wirkung dort einbauen, wo die anderen Effekte abgefragt werden
+(<code>"name" in stats["specials"]</code>).</p>
+<p><strong>Neuer Affix-Wert:</strong> Eintrag in <code>STAT_INFO</code> (Bezeichnung, Einheit, Wertebereich, Präfix, Suffix,
+Nachkommastellen) und in <code>BASE_STATS</code>. Dann den Wert in <code>SLOT_AFFIXES</code> freischalten und dort verwenden,
+wo er wirken soll. Für die Anzeige zusätzlich in <code>SUMMARY_KEYS</code> und <code>SUMMARY_LABELS</code> eintragen.</p>
+<p><strong>Neuer Wagentyp:</strong> Eintrag in <code>Items.CHASSIS</code> und ein Zweig im <code>match kind</code> von <code>car_art.gd</code>.</p>
+<p><strong>Neue Liga oder neuer Fahrer:</strong> Fahrer in <code>Campaign.DRIVERS</code> (Farbe, Chassis), Liga in
+<code>Campaign.LEAGUES</code> (Name, Stufe, Faktoren, Streckenfolge, Boss, Rivalen, Intro-Text).</p>
+<p><strong>Neues Netzwerk-Ereignis:</strong> In <code>race._apply_ev()</code> einen Zweig ergänzen und es mit <code>race.ev()</code> auslösen.
+Argumente müssen von Godot serialisierbar sein (Zahlen, Strings, Vektoren, Farben, Arrays, Dictionaries),
+also keine Nodes; Wagen werden über ihren Index <code>idx</code> übergeben.</p>
+<p><strong>Neuer Sound:</strong> In <code>Sfx._build()</code> erzeugen, Lautstärke in <code>VOLUME</code> eintragen und an der passenden Stelle <code>Sfx.play(...)</code> aufrufen.</p>
+<h2 id="bekannte-grenzen">Bekannte Grenzen</h2>
+<ul>
+<li>Die KI weicht Minen und Feuer nicht aus.</li>
+<li>Im Netzwerk sieht der Client seinen eigenen Wagen mit der Verzögerung eines Hin- und Rückwegs
+  (keine Vorhersage). Im Heimnetz fällt das kaum auf, über weite Strecken schon.</li>
+<li>Kein Verbindungsaufbau durch NAT hindurch: Für Spiele über das Internet muss der Host den Port freigeben.</li>
+<li>Mitspieler, die während eines Rennens beitreten, warten in der Lobby auf das nächste.</li>
+<li>Die Fahrphysik ist bildratenabhängig angelegt. Mit festen 60 Physik-Ticks (Godot-Standard) ist das unproblematisch.</li>
+</ul>
+<h2 id="screenshots">Screenshots</h2>
+<div class="shots"><a href="../screenshots/ergebnis.png"><img src="../screenshots/ergebnis.png" alt="ergebnis"></a><a href="../screenshots/hauptmenue.png"><img src="../screenshots/hauptmenue.png" alt="hauptmenue"></a><a href="../screenshots/rennen_oelfeld.png"><img src="../screenshots/rennen_oelfeld.png" alt="rennen_oelfeld"></a><a href="../screenshots/rennen_rote_schlucht.png"><img src="../screenshots/rennen_rote_schlucht.png" alt="rennen_rote_schlucht"></a><a href="../screenshots/rennen_salzpfanne.png"><img src="../screenshots/rennen_salzpfanne.png" alt="rennen_salzpfanne"></a><a href="../screenshots/rennen_schrottplatz.png"><img src="../screenshots/rennen_schrottplatz.png" alt="rennen_schrottplatz"></a><a href="../screenshots/rennen_staubschuessel.png"><img src="../screenshots/rennen_staubschuessel.png" alt="rennen_staubschuessel"></a><a href="../screenshots/splitscreen.png"><img src="../screenshots/splitscreen.png" alt="splitscreen"></a><a href="../screenshots/werkstatt.png"><img src="../screenshots/werkstatt.png" alt="werkstatt"></a></div>
+<h2 id="api">API-Referenz</h2>
+<p>Automatisch erzeugt aus den <code>##</code>-Kommentaren der Skripte mit <code>tools/gen_docs.py</code>.</p>
+<section class="script" id="scripts-bullet-gd">
+<h3><code>scripts/bullet.gd</code> <span class="ext">extends Node2D</span></h3>
+<p class="doc">Geschoss mit Raycast pro Frame (kein Durchtunneln dünner Wände).</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-bullet-gd-FX"><code>const <b>FX</b> = <span class="val">preload(&quot;res://scripts/fx.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-bullet-gd-race"><code>var <b>race</b>: Node</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-bullet-gd-shooter"><code>var <b>shooter</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-bullet-gd-vel"><code>var <b>vel</b> = <span class="val">Vector2.ZERO</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-bullet-gd-damage"><code>var <b>damage</b> = <span class="val">5.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-bullet-gd-crit"><code>var <b>crit</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-bullet-gd-life"><code>var <b>life</b> = <span class="val">0.5</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-bullet-gd-explosive"><code>var <b>explosive</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-bullet-gd-size"><code>var <b>size</b> = <span class="val">1.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-bullet-gd-exclude"><code>var <b>exclude</b>: Array[RID] = <span class="val">[]</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-bullet-gd-visual_only"><code>var <b>visual_only</b> = <span class="val">false</span></code></dt><dd><p class="doc">Nur Anzeige (Netzwerk-Client): kein Schaden, keine Explosion.</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-bullet-gd-setup"><code>func <b>setup</b>(p_race: Node, p_shooter, pos: Vector2, p_vel: Vector2, p_dmg: float, p_crit: bool, p_life: float, p_explosive: bool, p_size: float) → void</code></dt><dd><p class="doc">Initialisiert das Geschoss vor add_child: Schütze, Startposition, Geschwindigkeitsvektor, Schaden, Krit-Markierung, Lebensdauer (s), Explosivität (legendärer Effekt) und Zeichengröße.</p></dd>
+<dt id="scripts-bullet-gd-_physics_process"><code>func <b>_physics_process</b>(delta: float) → void</code></dt><dd><p class="doc">Bewegt das Geschoss per Raycast von der alten zur neuen Position. Trifft der Strahl einen Wagen, gibt es Schaden (und ggf. eine Explosion); an Wänden prallt es mit Funken ab. Danach wird es entfernt.</p></dd>
+<dt id="scripts-bullet-gd-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Leuchtspur: kurzer Strich mit hellem Kopf, Krits sind gelb.</p></dd>
+</dl>
+</section><section class="script" id="scripts-campaign-gd">
+<h3><code>scripts/campaign.gd</code> <span class="ext">extends RefCounted</span></h3>
+<p class="doc">Kampagne „Höllenmeisterschaft“: vier Ligen mit je vier Rennen, Punktewertung, Aufstieg und ein Finale gegen den Gehörnten. Nur Daten und reine Funktionen; der Zustand liegt in Game.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-campaign-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-campaign-gd-POINTS"><code>const <b>POINTS</b> = <span class="val">[10, 6, 3, 1]</span></code></dt><dd><p class="doc">Punkte für Platz 1 bis 4.</p></dd>
+<dt id="scripts-campaign-gd-PRIZES"><code>const <b>PRIZES</b> = <span class="val">[700, 400, 200, 50]</span></code></dt><dd><p class="doc">Preisgeld für Platz 1 bis 4 (wird mit dem Liga-Faktor multipliziert).</p></dd>
+<dt id="scripts-campaign-gd-PROMOTE"><code>const <b>PROMOTE</b> = <span class="val">2</span></code></dt><dd><p class="doc">So viele Plätze in der Ligatabelle steigen auf.</p></dd>
+<dt id="scripts-campaign-gd-DRIVERS"><code>const <b>DRIVERS</b> = <span class="val">{ …</span></code></dt><dd><p class="doc">Alle Fahrer der Kampagne mit Lackfarbe und Lieblingswagen.</p></dd>
+<dt id="scripts-campaign-gd-LEAGUES"><code>const <b>LEAGUES</b> = <span class="val">[ …</span></code></dt><dd><p class="doc">Ligen von unten nach oben. &quot;boss&quot; fährt immer im letzten Rennen mit und ist stärker.</p></dd>
+<dt id="scripts-campaign-gd-FINAL"><code>const <b>FINAL</b> = <span class="val">{&quot;name&quot;: &quot;Das Teufelsrennen&quot;, &quot;track&quot;: 6, &quot;boss&quot;: &quot;Der Gehör …</span></code></dt><dd><p class="doc">Finale: Eins gegen Eins gegen den Gehörnten.</p></dd>
+<dt id="scripts-campaign-gd-WIN_TEXT"><code>const <b>WIN_TEXT</b> = <span class="val">&quot;Der Gehörnte liegt qualmend im Sand. Die Wüste hat einen ne …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-campaign-gd-FINAL_LOSS_TEXT"><code>const <b>FINAL_LOSS_TEXT</b> = <span class="val">&quot;Der Gehörnte rollt lachend davon. Rüste nach und fordere ih …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-campaign-gd-PLAYER"><code>const <b>PLAYER</b> = <span class="val">&quot;Du&quot;</span></code></dt><dd><p class="doc">Name des Teilnehmers „Spieler“ in der Ligatabelle.</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-campaign-gd-fresh_points"><code>static func <b>fresh_points</b>(league: int) → Dictionary</code></dt><dd><p class="doc">Leere Ligatabelle: Spieler, Boss und Rivalen mit 0 Punkten.</p></dd>
+<dt id="scripts-campaign-gd-table"><code>static func <b>table</b>(points: Dictionary) → Array</code></dt><dd><p class="doc">Tabelle sortiert nach Punkten (absteigend): Liste von [Name, Punkte].</p></dd>
+<dt id="scripts-campaign-gd-ai_loadout"><code>static func <b>ai_loadout</b>(level: int, boss: bool) → Dictionary</code></dt><dd><p class="doc">Würfelt die Ausrüstung eines Kampagnengegners auf Stufe <code>level</code>. Bosse bekommen bessere Teile.</p></dd>
+<dt id="scripts-campaign-gd-ai_entrant"><code>static func <b>ai_entrant</b>(name: String, level: int, diff: float, boss: bool) → Dictionary</code></dt><dd><p class="doc">Teilnehmer-Eintrag für einen KI-Fahrer der Kampagne.</p></dd>
+</dl>
+</section><section class="script" id="scripts-car-gd">
+<h3><code>scripts/car.gd</code> <span class="ext">extends CharacterBody2D</span></h3>
+<p class="doc">Ein Rennwagen: Arcade-Driftphysik, Waffen, Minen, Nitro, KI-Fahrer.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-car-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-BulletScript"><code>const <b>BulletScript</b> = <span class="val">preload(&quot;res://scripts/bullet.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-FX"><code>const <b>FX</b> = <span class="val">preload(&quot;res://scripts/fx.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-CarArt"><code>const <b>CarArt</b> = <span class="val">preload(&quot;res://scripts/car_art.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-car-gd-race"><code>var <b>race</b>: Node</code></dt><dd><p class="doc">Das laufende Rennen (race.gd).</p></dd>
+<dt id="scripts-car-gd-track"><code>var <b>track</b>: Node</code></dt><dd><p class="doc">Die Strecke des Rennens (track.gd).</p></dd>
+<dt id="scripts-car-gd-is_player"><code>var <b>is_player</b> = <span class="val">false</span></code></dt><dd><p class="doc">true für den Wagen des Spielers.</p></dd>
+<dt id="scripts-car-gd-is_local"><code>var <b>is_local</b> = <span class="val">false</span></code></dt><dd><p class="doc">Wird auf diesem Rechner gesteuert (eigene Kamera und HUD).</p></dd>
+<dt id="scripts-car-gd-idx"><code>var <b>idx</b> = <span class="val">0</span></code></dt><dd><p class="doc">Index in race.cars (Startreihenfolge).</p></dd>
+<dt id="scripts-car-gd-peer"><code>var <b>peer</b> = <span class="val">0</span></code></dt><dd><p class="doc">Netzwerk-Peer, der diesen Wagen steuert (1 = Host, 0 = KI).</p></dd>
+<dt id="scripts-car-gd-input_prefix"><code>var <b>input_prefix</b> = <span class="val">&quot;&quot;</span></code></dt><dd><p class="doc">Präfix der Eingabeaktionen: &quot;&quot; (Solo), &quot;p1_&quot; oder &quot;p2_&quot;.</p></dd>
+<dt id="scripts-car-gd-kills"><code>var <b>kills</b> = <span class="val">0</span></code></dt><dd><p class="doc">Abschüsse in diesem Rennen.</p></dd>
+<dt id="scripts-car-gd-net_in"><code>var <b>net_in</b>: Array = <span class="val">[0.0, 0.0, false, false, false]</span></code></dt><dd><p class="doc">Host: letzte Netzwerkeingabe des Clients [Gas, Lenkung, Feuer, Mine, Nitro].</p></dd>
+<dt id="scripts-car-gd-net_place"><code>var <b>net_place</b> = <span class="val">0</span></code></dt><dd><p class="doc">Client: Platz laut Host.</p></dd>
+<dt id="scripts-car-gd-driver_name"><code>var <b>driver_name</b> = <span class="val">&quot;&quot;</span></code></dt><dd><p class="doc">Angezeigter Fahrername.</p></dd>
+<dt id="scripts-car-gd-color"><code>var <b>color</b> = <span class="val">Color.WHITE</span></code></dt><dd><p class="doc">Lackfarbe.</p></dd>
+<dt id="scripts-car-gd-equip"><code>var <b>equip</b>: Dictionary = <span class="val">{}</span></code></dt><dd><p class="doc">Ausrüstung: Slot → Item-Dictionary oder null.</p></dd>
+<dt id="scripts-car-gd-stats"><code>var <b>stats</b>: Dictionary = <span class="val">{}</span></code></dt><dd><p class="doc">Berechnete Endwerte (siehe Items.compute_stats).</p></dd>
+<dt id="scripts-car-gd-chassis_id"><code>var <b>chassis_id</b> = <span class="val">&quot;rostlaube&quot;</span></code></dt><dd><p class="doc">ID des Wagentyps (siehe Items.CHASSIS).</p></dd>
+<dt id="scripts-car-gd-csize"><code>var <b>csize</b> = <span class="val">Vector2(44, 22)</span></code></dt><dd><p class="doc">Größe der Karosserie in Pixeln (Länge × Breite).</p></dd>
+<dt id="scripts-car-gd-engine_pitch"><code>var <b>engine_pitch</b> = <span class="val">1.0</span></code></dt><dd><p class="doc">Tonhöhenfaktor des Motors je Chassis.</p></dd>
+<dt id="scripts-car-gd-hp"><code>var <b>hp</b> = <span class="val">100.0</span></code></dt><dd><p class="doc">Aktuelle Panzerung (Lebenspunkte).</p></dd>
+<dt id="scripts-car-gd-max_hp"><code>var <b>max_hp</b> = <span class="val">100.0</span></code></dt><dd><p class="doc">Maximale Panzerung.</p></dd>
+<dt id="scripts-car-gd-mines_left"><code>var <b>mines_left</b> = <span class="val">1</span></code></dt><dd><p class="doc">Verbleibende Minen.</p></dd>
+<dt id="scripts-car-gd-nitro_left"><code>var <b>nitro_left</b> = <span class="val">1.5</span></code></dt><dd><p class="doc">Verbleibendes Nitro in Sekunden.</p></dd>
+<dt id="scripts-car-gd-nitro_on"><code>var <b>nitro_on</b> = <span class="val">false</span></code></dt><dd><p class="doc">Nitro brennt gerade.</p></dd>
+<dt id="scripts-car-gd-dead"><code>var <b>dead</b> = <span class="val">false</span></code></dt><dd><p class="doc">Wagen ist ein Wrack.</p></dd>
+<dt id="scripts-car-gd-finished"><code>var <b>finished</b> = <span class="val">false</span></code></dt><dd><p class="doc">Wagen hat das Ziel erreicht.</p></dd>
+<dt id="scripts-car-gd-phoenix_used"><code>var <b>phoenix_used</b> = <span class="val">false</span></code></dt><dd><p class="doc">Legendäre Wiederbelebung bereits verbraucht.</p></dd>
+<dt id="scripts-car-gd-lap"><code>var <b>lap</b> = <span class="val">0</span></code></dt><dd><p class="doc">Runde (0 = vor der Startlinie, 1 = erste Runde).</p></dd>
+<dt id="scripts-car-gd-path_idx"><code>var <b>path_idx</b> = <span class="val">0</span></code></dt><dd><p class="doc">Nächster Stützpunkt auf der Mittellinie.</p></dd>
+<dt id="scripts-car-gd-last_hitter"><code>var <b>last_hitter</b> = <span class="val">null</span></code></dt><dd><p class="doc">Letzter Angreifer, bekommt das Kopfgeld auch bei Wandtod.</p></dd>
+<dt id="scripts-car-gd-autopilot"><code>var <b>autopilot</b> = <span class="val">false</span></code></dt><dd><p class="doc">Test/Screenshots: Spielerwagen fährt per KI.</p></dd>
+<dt id="scripts-car-gd-fire_cd"><code>var <b>fire_cd</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-mine_cd"><code>var <b>mine_cd</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-ram_cd"><code>var <b>ram_cd</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-wall_cd"><code>var <b>wall_cd</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-trail_cd"><code>var <b>trail_cd</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-muzzle_t"><code>var <b>muzzle_t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-in_throttle"><code>var <b>in_throttle</b> = <span class="val">0.0</span></code></dt><dd><p class="doc">Gas (+1) bis Rückwärts/Bremse (-1).</p></dd>
+<dt id="scripts-car-gd-in_steer"><code>var <b>in_steer</b> = <span class="val">0.0</span></code></dt><dd><p class="doc">Lenkung von -1 (links) bis +1 (rechts).</p></dd>
+<dt id="scripts-car-gd-in_fire"><code>var <b>in_fire</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-in_mine"><code>var <b>in_mine</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-in_nitro"><code>var <b>in_nitro</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-ai_skill"><code>var <b>ai_skill</b> = <span class="val">1.0</span></code></dt><dd><p class="doc">Gasfaktor der KI (0,92–1,0).</p></dd>
+<dt id="scripts-car-gd-lane_offset"><code>var <b>lane_offset</b> = <span class="val">0.0</span></code></dt><dd><p class="doc">Seitlicher Versatz der KI-Ideallinie.</p></dd>
+<dt id="scripts-car-gd-lane_t"><code>var <b>lane_t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-stuck_t"><code>var <b>stuck_t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-reverse_t"><code>var <b>reverse_t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-ai_nitro_t"><code>var <b>ai_nitro_t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-ai_burst_t"><code>var <b>ai_burst_t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-ai_pause_t"><code>var <b>ai_pause_t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-smoke"><code>var <b>smoke</b>: CPUParticles2D</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-tag"><code>var <b>tag</b>: Node2D</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-prev_wheels"><code>var <b>prev_wheels</b>: Array = <span class="val">[]</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-was_skidding"><code>var <b>was_skidding</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-was_nitro"><code>var <b>was_nitro</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-raw_throttle"><code>var <b>raw_throttle</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-engine"><code>var <b>engine</b>: AudioStreamPlayer2D</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car-gd-skid_snd"><code>var <b>skid_snd</b>: AudioStreamPlayer2D</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-car-gd-setup"><code>func <b>setup</b>(p_race: Node, p_player: bool, p_name: String, p_color: Color, p_equip: Dictionary, p_chassis: String = &quot;rostlaube&quot;) → void</code></dt><dd><p class="doc">Vor add_child aufrufen: setzt Fahrer, Farbe, Ausrüstung und Chassis und berechnet die Werte.</p></dd>
+<dt id="scripts-car-gd-setup_entrant"><code>func <b>setup_entrant</b>(p_race: Node, e: Dictionary, p_idx: int) → void</code></dt><dd><p class="doc">Richtet den Wagen aus einem Teilnehmer-Eintrag der Rennkonfiguration ein (siehe race.gd).</p></dd>
+<dt id="scripts-car-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Legt Kollisionsform (Chassisgröße), Rauch, Namensschild sowie Motor- und Reifengeräusch an.</p></dd>
+<dt id="scripts-car-gd-progress"><code>func <b>progress</b>() → float</code></dt><dd><p class="doc">Rennfortschritt für die Platzierung: Runde × Stützpunktzahl + aktueller Stützpunkt.</p></dd>
+<dt id="scripts-car-gd-_physics_process"><code>func <b>_physics_process</b>(delta: float) → void</code></dt><dd><p class="doc">Pro Physikschritt: Eingabe holen (Spieler oder KI), fahren, schießen, Minen legen, Feuerspur, Reparatur, Rauch und Fortschritt aktualisieren. Wracks rollen nur noch aus.</p></dd>
+<dt id="scripts-car-gd-_player_input"><code>func <b>_player_input</b>() → void</code></dt><dd><p class="doc">Liest Tastatur bzw. Gamepad (Aktionen mit <code>input_prefix</code>) in die Eingabevariablen ein.</p></dd>
+<dt id="scripts-car-gd-_remote_input"><code>func <b>_remote_input</b>() → void</code></dt><dd><p class="doc">Host: übernimmt die zuletzt vom Client gesendete Eingabe. Minen zünden bei der Flanke.</p></dd>
+<dt id="scripts-car-gd-_puppet"><code>func <b>_puppet</b>(delta: float) → void</code></dt><dd><p class="doc">Client: Wagen wird nicht simuliert, sondern gleitet zum Zustand des Hosts. Der eigene Wagen schickt außerdem jeden Physikschritt seine Eingabe an den Host.</p></dd>
+<dt id="scripts-car-gd-apply_snapshot"><code>func <b>apply_snapshot</b>(d: PackedFloat32Array) → void</code></dt><dd><p class="doc">Client: übernimmt ein Zustandspaket des Hosts (Reihenfolge siehe race._send_snapshot).</p></dd>
+<dt id="scripts-car-gd-_drive"><code>func <b>_drive</b>(delta: float) → void</code></dt><dd><p class="doc">Arcade-Driftphysik: Geschwindigkeit wird in Längs- und Queranteil zerlegt. Gas/Bremse wirken längs, Grip dämpft den Queranteil (weniger Grip = mehr Drift). Lenkung wirkt erst ab etwas Tempo. Außerdem Motorgeräusch, Nitro und Bremsspuren.</p></dd>
+<dt id="scripts-car-gd-_handle_collisions"><code>func <b>_handle_collisions</b>(pre: Vector2) → void</code></dt><dd><p class="doc">Wertet Kollisionen nach move_and_slide aus: Rammen schadet und schubst den Gegner, harte Wandtreffer schaden ein wenig und federn zurück.</p></dd>
+<dt id="scripts-car-gd-_ai_input"><code>func <b>_ai_input</b>(delta: float) → void</code></dt><dd><p class="doc">KI-Fahrer: zielt auf einen Punkt einige Stützpunkte voraus (mit eigener Spur), bremst vor Kurven, setzt bei Festfahren zurück, zündet Nitro auf Geraden, schießt in Salven auf Wagen vor sich und legt Minen, wenn jemand dicht folgt.</p></dd>
+<dt id="scripts-car-gd-_shoot"><code>func <b>_shoot</b>() → void</code></dt><dd><p class="doc">Feuert die ausgerüstete Waffe: MG (schnell), Schrot (6 Kugeln, kurz) oder Kanone (langsam, schwer). Berücksichtigt Feuerrate, Krit-Chance, Doppellauf und explosive Geschosse.</p></dd>
+<dt id="scripts-car-gd-_drop_mine"><code>func <b>_drop_mine</b>() → void</code></dt><dd><p class="doc">Legt eine Mine hinter dem Wagen ab.</p></dd>
+<dt id="scripts-car-gd-heal"><code>func <b>heal</b>(amount: float) → void</code></dt><dd><p class="doc">Repariert um <code>amount</code>, höchstens bis zur maximalen Panzerung.</p></dd>
+<dt id="scripts-car-gd-take_damage"><code>func <b>take_damage</b>(amount: float, source, crit: bool = false) → void</code></dt><dd><p class="doc">Zieht Schaden ab, zeigt Schadenszahlen, wendet Lebensraub des Schützen an und löst Phönix (einmalige Wiederbelebung) oder die Zerstörung aus.</p></dd>
+<dt id="scripts-car-gd-_die"><code>func <b>_die</b>(killer) → void</code></dt><dd><p class="doc">Wagen wird zum Wrack: Explosion, keine Kollision mehr mit Autos, Meldung an das Rennen.</p></dd>
+<dt id="scripts-car-gd-become_wreck"><code>func <b>become_wreck</b>() → void</code></dt><dd><p class="doc">Wagen wird zum Wrack (auch beim Client): keine Kollision mehr mit Autos, Rauch, Motor aus.</p></dd>
+<dt id="scripts-car-gd-_update_progress"><code>func <b>_update_progress</b>() → void</code></dt><dd><p class="doc">Sucht den nächsten Stützpunkt in einem Fenster um den letzten. Ein Sprung über das Ende der Liste zählt als neue Runde (rückwärts als verlorene). Nach <code>race.laps</code> Runden: Ziel.</p></dd>
+<dt id="scripts-car-gd-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Zeichnet den Wagen über CarArt.</p></dd>
+</dl>
+<div class="inner"><h4>Innere Klasse <code>Tag</code> <span class="ext">extends Node2D</span></h4><p class="doc">Name und Lebensbalken über dem Auto (dreht sich nicht mit).</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-car-gd-Tag-car"><code>var <b>car</b></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-car-gd-Tag-_process"><code>func <b>_process</b>(_d: float) → void</code></dt><dd><p class="doc">Folgt dem Wagen, ohne mitzurotieren.</p></dd>
+<dt id="scripts-car-gd-Tag-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Namensschild und Lebensbalken.</p></dd>
+</dl>
+</div>
+</section><section class="script" id="scripts-car_art-gd">
+<h3><code>scripts/car_art.gd</code> <span class="ext">extends RefCounted</span></h3>
+<p class="doc">Zeichnet einen Wagen (Fahrtrichtung +X) auf ein beliebiges CanvasItem. Wird vom Auto im Rennen und von der Vorschau in der Werkstatt benutzt.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-car_art-gd-STEEL"><code>const <b>STEEL</b> = <span class="val">Color(0.2, 0.2, 0.22)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car_art-gd-TYRE"><code>const <b>TYRE</b> = <span class="val">Color(0.07, 0.07, 0.07)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car_art-gd-GLASS"><code>const <b>GLASS</b> = <span class="val">Color(0.45, 0.6, 0.65)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-car_art-gd-CHROME"><code>const <b>CHROME</b> = <span class="val">Color(0.75, 0.75, 0.72)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-car_art-gd-draw"><code>static func <b>draw</b>(ci: CanvasItem, o: Dictionary) → void</code></dt><dd><p class="doc">opts: color, size (Vector2), kind, weapon, ram, nitro, muzzle, dead, player</p></dd>
+<dt id="scripts-car_art-gd-horns"><code>static func <b>horns</b>(ci: CanvasItem, hl: float, hw: float) → void</code></dt><dd><p class="doc">Teufelshörner an der Wagenfront (nur fürs Logo) (lokale Koordinaten, Fahrtrichtung +X).</p></dd>
+<dt id="scripts-car_art-gd-hazard_stripes"><code>static func <b>hazard_stripes</b>(ci: CanvasItem, y: float, w: float, h: float) → void</code></dt><dd><p class="doc">Gelb-schwarzes Warnband ab Höhe y.</p></dd>
+</dl>
+</section><section class="script" id="scripts-firepatch-gd">
+<h3><code>scripts/firepatch.gd</code> <span class="ext">extends Node2D</span></h3>
+<p class="doc">Brennende Pfütze aus der legendären Feuerspur.</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-firepatch-gd-race"><code>var <b>race</b>: Node</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-firepatch-gd-owner_car"><code>var <b>owner_car</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-firepatch-gd-life"><code>var <b>life</b> = <span class="val">2.5</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-firepatch-gd-dps"><code>var <b>dps</b> = <span class="val">30.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-firepatch-gd-visual_only"><code>var <b>visual_only</b> = <span class="val">false</span></code></dt><dd><p class="doc">Nur Anzeige (Netzwerk-Client).</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-firepatch-gd-setup"><code>func <b>setup</b>(p_race: Node, p_owner, pos: Vector2) → void</code></dt><dd><p class="doc">Setzt Rennen, Verursacher (bleibt selbst unverletzt) und Position.</p></dd>
+<dt id="scripts-firepatch-gd-_physics_process"><code>func <b>_physics_process</b>(delta: float) → void</code></dt><dd><p class="doc">Brennt <code>life</code> Sekunden und zieht jedem anderen Wagen in 26 px Umkreis <code>dps</code> pro Sekunde ab.</p></dd>
+<dt id="scripts-firepatch-gd-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Flackernde Flammen, die mit der Restlebensdauer verblassen.</p></dd>
+</dl>
+</section><section class="script" id="scripts-fx-gd">
+<h3><code>scripts/fx.gd</code> <span class="ext">extends RefCounted</span></h3>
+<p class="doc">Effekte: Explosionen, Funken, schwebende Zahlen.</p>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-fx-gd-soft_tex"><code>static func <b>soft_tex</b>() → Texture2D</code></dt><dd><p class="doc">Weiche, runde Partikeltextur (radialer Verlauf), wird einmal erzeugt und dann wiederverwendet.</p></dd>
+<dt id="scripts-fx-gd-ramp"><code>static func <b>ramp</b>(cols: Array) → Gradient</code></dt><dd><p class="doc">Erzeugt einen Farbverlauf mit gleichmäßig verteilten Stützstellen aus einer Farbliste.</p></dd>
+<dt id="scripts-fx-gd-burst"><code>static func <b>burst</b>(parent: Node, pos: Vector2, amount: int, lifetime: float, vmin: float, vmax: float, smin: float, smax: float, colors: Array, z: int = 5) → CPUParticles2D</code></dt><dd><p class="doc">Einmaliger Partikelausstoß in alle Richtungen. Der Emitter löscht sich nach dem Ende selbst. vmin/vmax: Startgeschwindigkeit, smin/smax: Skalierung, colors: Verlauf über die Lebensdauer.</p></dd>
+<dt id="scripts-fx-gd-explosion"><code>static func <b>explosion</b>(parent: Node, pos: Vector2, size: float = 1.0) → void</code></dt><dd><p class="doc">Explosion aus Rauch, Feuerball und Funken. <code>size</code> skaliert Menge, Tempo und Größe.</p></dd>
+<dt id="scripts-fx-gd-sparks"><code>static func <b>sparks</b>(parent: Node, pos: Vector2, col: Color = Color(1, 0.85, 0.4)) → void</code></dt><dd><p class="doc">Kleiner Funkenregen, etwa bei Treffern an Wänden oder beim Rammen.</p></dd>
+<dt id="scripts-fx-gd-float_text"><code>static func <b>float_text</b>(parent: Node, pos: Vector2, text: String, col: Color, size: int = 16) → void</code></dt><dd><p class="doc">Aufsteigender, verblassender Text in der Spielwelt (Schadenszahlen, Beute, Kopfgeld).</p></dd>
+</dl>
+</section><section class="script" id="scripts-game-gd">
+<h3><code>scripts/game.gd</code> <span class="ext">extends Node</span></h3>
+<p class="doc">Autoload &quot;Game&quot;: Kampagnen-Spielstand (Geld, Inventar, Ausrüstung, Liga), Speichern/Laden, Eingabebelegung für Solo, Spieler 1/2 und Gamepads sowie das gemeinsame UI-Theme.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-game-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-game-gd-Campaign"><code>const <b>Campaign</b> = <span class="val">preload(&quot;res://scripts/campaign.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-game-gd-ACTIONS"><code>const <b>ACTIONS</b> = <span class="val">[&quot;gas&quot;, &quot;brake&quot;, &quot;left&quot;, &quot;right&quot;, &quot;fire&quot;, &quot;mine&quot;, &quot;nitro&quot;]</span></code></dt><dd><p class="doc">Aktionsnamen: Solo ohne Präfix (&quot;gas&quot; …), Splitscreen mit &quot;p1_&quot; und &quot;p2_&quot;.</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-game-gd-save_path"><code>var <b>save_path</b> = <span class="val">&quot;user://teufelswagen_save.json&quot;</span></code></dt><dd><p class="doc">Speicherort des Kampagnenstands (Testwerkzeuge leiten ihn um).</p></dd>
+<dt id="scripts-game-gd-money"><code>var <b>money</b> = <span class="val">0</span></code></dt><dd><p class="doc">Geld des Spielers.</p></dd>
+<dt id="scripts-game-gd-race_count"><code>var <b>race_count</b> = <span class="val">0</span></code></dt><dd><p class="doc">Anzahl gefahrener Kampagnenrennen (nur Statistik).</p></dd>
+<dt id="scripts-game-gd-inventory"><code>var <b>inventory</b>: Array = <span class="val">[]</span></code></dt><dd><p class="doc">Kofferraum: Liste von Item-Dictionaries.</p></dd>
+<dt id="scripts-game-gd-equipped"><code>var <b>equipped</b>: Dictionary = <span class="val">{}</span></code></dt><dd><p class="doc">Ausrüstung: Slot → Item oder null.</p></dd>
+<dt id="scripts-game-gd-shop"><code>var <b>shop</b>: Array = <span class="val">[]</span></code></dt><dd><p class="doc">Angebot des Schwarzmarkts (Items mit zusätzlichem &quot;price&quot;).</p></dd>
+<dt id="scripts-game-gd-chassis"><code>var <b>chassis</b> = <span class="val">&quot;rostlaube&quot;</span></code></dt><dd><p class="doc">Aktuell gefahrener Wagentyp.</p></dd>
+<dt id="scripts-game-gd-owned_chassis"><code>var <b>owned_chassis</b>: Array = <span class="val">[&quot;rostlaube&quot;]</span></code></dt><dd><p class="doc">Gekaufte Wagentypen.</p></dd>
+<dt id="scripts-game-gd-last_result_text"><code>var <b>last_result_text</b> = <span class="val">&quot;&quot;</span></code></dt><dd><p class="doc">Zusammenfassung des letzten Rennens für die Werkstatt.</p></dd>
+<dt id="scripts-game-gd-league"><code>var <b>league</b> = <span class="val">0</span></code></dt><dd><p class="doc">Aktuelle Liga (Index in Campaign.LEAGUES).</p></dd>
+<dt id="scripts-game-gd-league_race"><code>var <b>league_race</b> = <span class="val">0</span></code></dt><dd><p class="doc">Nächstes Rennen innerhalb der Liga (0-basiert).</p></dd>
+<dt id="scripts-game-gd-points"><code>var <b>points</b>: Dictionary = <span class="val">{}</span></code></dt><dd><p class="doc">Ligatabelle: Fahrername → Punkte.</p></dd>
+<dt id="scripts-game-gd-final_stage"><code>var <b>final_stage</b> = <span class="val">false</span></code></dt><dd><p class="doc">Das Finale gegen den Gehörnten steht an.</p></dd>
+<dt id="scripts-game-gd-campaign_won"><code>var <b>campaign_won</b> = <span class="val">false</span></code></dt><dd><p class="doc">Kampagne gewonnen.</p></dd>
+<dt id="scripts-game-gd-message"><code>var <b>message</b> = <span class="val">&quot;&quot;</span></code></dt><dd><p class="doc">Nachricht, die die Werkstatt beim nächsten Öffnen einmal anzeigt (Liga-Intro, Aufstieg …).</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-game-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Initialisiert Zufall, Tastenbelegung und einen neuen Spielstand.</p></dd>
+<dt id="scripts-game-gd-new_game"><code>func <b>new_game</b>() → void</code></dt><dd><p class="doc">Setzt alles auf den Anfang: $250, Grundausrüstung (MG, V6, Pneus, Blechplatten), Rostlaube, Schrottliga.</p></dd>
+<dt id="scripts-game-gd-level"><code>func <b>level</b>() → int</code></dt><dd><p class="doc">Aktuelle Gegner- und Beutestufe: Grundstufe der Liga plus Rennnummer (im Finale fest).</p></dd>
+<dt id="scripts-game-gd-player_stats"><code>func <b>player_stats</b>() → Dictionary</code></dt><dd><p class="doc">Berechnete Werte des Spielerwagens (Chassis + Ausrüstung).</p></dd>
+<dt id="scripts-game-gd-refresh_shop"><code>func <b>refresh_shop</b>() → void</code></dt><dd><p class="doc">Füllt den Schwarzmarkt neu: 4 mindestens magische Teile, Preis = dreifacher Schrottwert.</p></dd>
+<dt id="scripts-game-gd-next_track"><code>func <b>next_track</b>() → int</code></dt><dd><p class="doc">Strecke des nächsten Kampagnenrennens.</p></dd>
+<dt id="scripts-game-gd-next_race_title"><code>func <b>next_race_title</b>() → String</code></dt><dd><p class="doc">Titel des nächsten Rennens für die Anzeige.</p></dd>
+<dt id="scripts-game-gd-campaign_race_cfg"><code>func <b>campaign_race_cfg</b>() → Dictionary</code></dt><dd><p class="doc">Rennkonfiguration für das nächste Kampagnenrennen: drei Ligagegner (im letzten Ligarennen mit Boss) bzw. im Finale nur der Gehörnte, dazu der Spieler.</p></dd>
+<dt id="scripts-game-gd-apply_campaign_result"><code>func <b>apply_campaign_result</b>(order: Array, player_finished: bool) → String</code></dt><dd><p class="doc">Bucht ein Kampagnenrennen: Punkte, Liga-Fortschritt, Aufstieg oder Wiederholung, Finale. <code>order</code>: Fahrernamen in Zielreihenfolge. Gibt eine kurze Zusammenfassung zurück.</p></dd>
+<dt id="scripts-game-gd-has_save"><code>func <b>has_save</b>() → bool</code></dt><dd><p class="doc">Gibt es einen gespeicherten Kampagnenstand?</p></dd>
+<dt id="scripts-game-gd-save_game"><code>func <b>save_game</b>() → void</code></dt><dd><p class="doc">Speichert den Kampagnenstand als JSON nach user://.</p></dd>
+<dt id="scripts-game-gd-load_game"><code>func <b>load_game</b>() → bool</code></dt><dd><p class="doc">Lädt den Kampagnenstand. Gibt false zurück, wenn nichts Lesbares gespeichert ist.</p></dd>
+<dt id="scripts-game-gd-_fix_item"><code>func <b>_fix_item</b>(it) → Dictionary</code></dt><dd><p class="doc">JSON kennt nur Gleitkommazahlen: ganzzahlige Item-Felder zurückwandeln.</p></dd>
+<dt id="scripts-game-gd-arena_loadout"><code>func <b>arena_loadout</b>(weapon_base: String) → Dictionary</code></dt><dd><p class="doc">Standard-Ausrüstung für Splitscreen und Netzwerk: gleiche Chancen, nur die Waffe ist frei wählbar.</p></dd>
+<dt id="scripts-game-gd-_setup_input"><code>func <b>_setup_input</b>() → void</code></dt><dd><p class="doc">Legt die Eingabeaktionen an. Solo: WASD und Pfeile; Spieler 1: WASD; Spieler 2: Pfeile. Gamepads: Solo jedes Gerät, Spieler 1 Gerät 0, Spieler 2 Gerät 1.</p></dd>
+<dt id="scripts-game-gd-_keys"><code>func <b>_keys</b>(action: String, keys: Array, location: int = KEY_LOCATION_UNSPECIFIED) → void</code></dt><dd><p class="doc">Fügt einer Aktion Tasten hinzu (optional nur linke/rechte Variante) und legt sie bei Bedarf an.</p></dd>
+<dt id="scripts-game-gd-_pad"><code>func <b>_pad</b>(prefix: String, device: int) → void</code></dt><dd><p class="doc">Gamepad-Belegung: rechter Trigger Gas, linker Trigger Bremse, linker Stick/Steuerkreuz lenken, A schießen, B Mine, X oder rechte Schultertaste Nitro.</p></dd>
+<dt id="scripts-game-gd-title_font"><code>func <b>title_font</b>() → Font</code></dt><dd><p class="doc">Kräftige Titelschrift: nimmt die erste installierte aus einer Liste fetter Schriften.</p></dd>
+<dt id="scripts-game-gd-_box"><code>func <b>_box</b>(bg: Color, border: Color, bw: int = 2) → StyleBoxFlat</code></dt><dd><p class="doc">Hilfsfunktion: flache StyleBox mit Hintergrund, Rahmen und Innenabstand.</p></dd>
+<dt id="scripts-game-gd-make_theme"><code>func <b>make_theme</b>() → Theme</code></dt><dd><p class="doc">Gemeinsames UI-Theme in Rost-, Blech- und Staubfarben für Werkstatt und HUD.</p></dd>
+</dl>
+</section><section class="script" id="scripts-garage-gd">
+<h3><code>scripts/garage.gd</code> <span class="ext">extends Control</span></h3>
+<p class="doc">Werkstatt der Kampagne zwischen den Rennen: Ausrüstung, Kofferraum (Inventar), Schwarzmarkt, Wagenkauf, Ligatabelle und das nächste Rennen. Speichert bei jeder Änderung.</p>
+<h4>Signale</h4><dl class="members">
+<dt id="scripts-garage-gd-start_race"><code>signal <b>start_race</b>()</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-back"><code>signal <b>back</b>()</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-garage-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-TrackScript"><code>const <b>TrackScript</b> = <span class="val">preload(&quot;res://scripts/track.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-CarArt"><code>const <b>CarArt</b> = <span class="val">preload(&quot;res://scripts/car_art.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-Campaign"><code>const <b>Campaign</b> = <span class="val">preload(&quot;res://scripts/campaign.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-W"><code>const <b>W</b> = <span class="val">preload(&quot;res://scripts/widgets.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-garage-gd-money_l"><code>var <b>money_l</b>: Label</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-info"><code>var <b>info</b>: RichTextLabel</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-slot_btns"><code>var <b>slot_btns</b> = <span class="val">{}</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-inv_list"><code>var <b>inv_list</b>: ItemList</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-shop_list"><code>var <b>shop_list</b>: ItemList</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-equip_btn"><code>var <b>equip_btn</b>: Button</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-unequip_btn"><code>var <b>unequip_btn</b>: Button</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-scrap_btn"><code>var <b>scrap_btn</b>: Button</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-scrap_all_btn"><code>var <b>scrap_all_btn</b>: Button</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-buy_btn"><code>var <b>buy_btn</b>: Button</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-table_rt"><code>var <b>table_rt</b>: RichTextLabel</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-car_opt"><code>var <b>car_opt</b>: OptionButton</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-buy_car_btn"><code>var <b>buy_car_btn</b>: Button</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-car_preview"><code>var <b>car_preview</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-track_preview"><code>var <b>track_preview</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-view_chassis"><code>var <b>view_chassis</b> = <span class="val">&quot;&quot;</span></code></dt><dd><p class="doc">Im Wagen-Menü angezeigtes Chassis (kann ein noch nicht gekauftes sein).</p></dd>
+<dt id="scripts-garage-gd-sel_src"><code>var <b>sel_src</b> = <span class="val">&quot;&quot;</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-garage-gd-sel_key"><code>var <b>sel_key</b> = <span class="val">null</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-garage-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Baut die Werkstatt: Kopfzeile, vier Spalten (Ausrüstung, Kofferraum, Schwarzmarkt, Info mit Vorschau) und Fußzeile mit Wagen- und Streckenwahl.</p></dd>
+<dt id="scripts-garage-gd-_show_message"><code>func <b>_show_message</b>(text: String) → void</code></dt><dd><p class="doc">Nachricht der Rennleitung (Liga-Intro, Aufstieg, Finale) als Fenster über der Werkstatt.</p></dd>
+<dt id="scripts-garage-gd-_column"><code>func <b>_column</b>(parent: Node, title: String, ratio: float) → VBoxContainer</code></dt><dd><p class="doc">Spalte als Panel mit Überschrift; <code>ratio</code> steuert die relative Breite.</p></dd>
+<dt id="scripts-garage-gd-_btn"><code>func <b>_btn</b>(parent: Node, text: String, cb: Callable) → Button</code></dt><dd><p class="doc">Knopf, der sich ausdehnt und <code>cb</code> beim Drücken aufruft.</p></dd>
+<dt id="scripts-garage-gd-refresh"><code>func <b>refresh</b>() → void</code></dt><dd><p class="doc">Aktualisiert alle Listen, Knöpfe, Vorschauen und den Infotext aus dem Spielstand.</p></dd>
+<dt id="scripts-garage-gd-_update_info"><code>func <b>_update_info</b>() → void</code></dt><dd><p class="doc">Infospalte: Tooltip mit Vergleich für das gewählte Teil, Kaufinfo für ein fremdes Chassis oder die Werte des eigenen Wagens samt Streckenbeschreibung.</p></dd>
+<dt id="scripts-garage-gd-_clear_sel"><code>func <b>_clear_sel</b>() → void</code></dt><dd><p class="doc">Hebt jede Auswahl auf.</p></dd>
+<dt id="scripts-garage-gd-_on_inv_sel"><code>func <b>_on_inv_sel</b>(i: int) → void</code></dt><dd><p class="doc">Teil im Kofferraum gewählt.</p></dd>
+<dt id="scripts-garage-gd-_on_shop_sel"><code>func <b>_on_shop_sel</b>(i: int) → void</code></dt><dd><p class="doc">Teil im Schwarzmarkt gewählt.</p></dd>
+<dt id="scripts-garage-gd-_on_slot"><code>func <b>_on_slot</b>(slot: String) → void</code></dt><dd><p class="doc">Ausrüstungsplatz angeklickt: zeigt das dort ausgerüstete Teil.</p></dd>
+<dt id="scripts-garage-gd-_on_equip"><code>func <b>_on_equip</b>() → void</code></dt><dd><p class="doc">Rüstet das gewählte Teil aus; das bisherige wandert in den Kofferraum.</p></dd>
+<dt id="scripts-garage-gd-_on_unequip"><code>func <b>_on_unequip</b>() → void</code></dt><dd><p class="doc">Legt das gewählte ausgerüstete Teil in den Kofferraum.</p></dd>
+<dt id="scripts-garage-gd-_on_scrap"><code>func <b>_on_scrap</b>() → void</code></dt><dd><p class="doc">Verkauft das gewählte Teil zum Schrottwert.</p></dd>
+<dt id="scripts-garage-gd-_on_scrap_all"><code>func <b>_on_scrap_all</b>() → void</code></dt><dd><p class="doc">Verkauft alle Teile der Seltenheit „Schrott“.</p></dd>
+<dt id="scripts-garage-gd-_on_buy"><code>func <b>_on_buy</b>() → void</code></dt><dd><p class="doc">Kauft das gewählte Schwarzmarkt-Teil, falls genug Geld da ist.</p></dd>
+<dt id="scripts-garage-gd-_on_car_sel"><code>func <b>_on_car_sel</b>(i: int) → void</code></dt><dd><p class="doc">Wagen im Menü gewählt: eigene werden sofort genommen, fremde nur angezeigt.</p></dd>
+<dt id="scripts-garage-gd-_on_buy_car"><code>func <b>_on_buy_car</b>() → void</code></dt><dd><p class="doc">Kauft das angezeigte Chassis und setzt es ein.</p></dd>
+<dt id="scripts-garage-gd-_on_go"><code>func <b>_on_go</b>() → void</code></dt><dd><p class="doc">Startet das Rennen auf der gewählten Strecke.</p></dd>
+</dl>
+</section><section class="script" id="scripts-hud-gd">
+<h3><code>scripts/hud.gd</code> <span class="ext">extends CanvasLayer</span></h3>
+<p class="doc">Renn-HUD: Runde, Platz, Panzerung, Nitro, Minen, Minikarte, Beute-Log, Pause, Ergebnis.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-hud-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-hud-gd-race"><code>var <b>race</b>: Node</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-car"><code>var <b>car</b></code></dt><dd><p class="doc">Wagen, dem diese Anzeige folgt.</p></dd>
+<dt id="scripts-hud-gd-controls_pause"><code>var <b>controls_pause</b> = <span class="val">true</span></code></dt><dd><p class="doc">Nur ein HUD je Rechner reagiert auf die Pausetaste.</p></dd>
+<dt id="scripts-hud-gd-root"><code>var <b>root</b>: Control</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-lap_l"><code>var <b>lap_l</b>: Label</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-pos_l"><code>var <b>pos_l</b>: Label</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-time_l"><code>var <b>time_l</b>: Label</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-cash_l"><code>var <b>cash_l</b>: Label</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-mines_l"><code>var <b>mines_l</b>: Label</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-hp_bar"><code>var <b>hp_bar</b>: ProgressBar</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-nitro_bar"><code>var <b>nitro_bar</b>: ProgressBar</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-center_l"><code>var <b>center_l</b>: Label</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-center_t"><code>var <b>center_t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-log_box"><code>var <b>log_box</b>: VBoxContainer</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-pause_panel"><code>var <b>pause_panel</b>: PanelContainer</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-results_panel"><code>var <b>results_panel</b>: PanelContainer</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-hud-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Baut alle HUD-Elemente: Runde/Platz/Zeit, Panzerung/Nitro/Minen/Beute, Minikarte, Log, Großtext, Pause.</p></dd>
+<dt id="scripts-hud-gd-_anchor"><code>func <b>_anchor</b>(c: Control, ax: float, ay: float, margin: float) → void</code></dt><dd><p class="doc">Verankert ein Control an einem Bildschirmpunkt (0/0,5/1 je Achse) mit Randabstand und lässt es von dort nach innen wachsen.</p></dd>
+<dt id="scripts-hud-gd-_label"><code>func <b>_label</b>(parent: Node, size: int, title := false) → Label</code></dt><dd><p class="doc">Erzeugt ein Label in <code>parent</code>; <code>title</code> nutzt die Titelschrift in Orange.</p></dd>
+<dt id="scripts-hud-gd-_bar"><code>func <b>_bar</b>(parent: Node, col: Color) → ProgressBar</code></dt><dd><p class="doc">Erzeugt einen Balken mit eigener Füllfarbe.</p></dd>
+<dt id="scripts-hud-gd-_process"><code>func <b>_process</b>(delta: float) → void</code></dt><dd><p class="doc">Aktualisiert Anzeigen, Countdown, eingeblendeten Großtext und lässt Log-Zeilen verblassen.</p></dd>
+<dt id="scripts-hud-gd-big"><code>func <b>big</b>(text: String, col: Color, dur: float) → void</code></dt><dd><p class="doc">Zeigt großen Text in der Bildmitte für <code>dur</code> Sekunden.</p></dd>
+<dt id="scripts-hud-gd-log_line"><code>func <b>log_line</b>(text: String, col: Color) → void</code></dt><dd><p class="doc">Neue Zeile im Ereignis-Log unten rechts (höchstens 7, verblassen nach 6 s).</p></dd>
+<dt id="scripts-hud-gd-_unhandled_input"><code>func <b>_unhandled_input</b>(event: InputEvent) → void</code></dt><dd><p class="doc">Esc öffnet bzw. schließt das Pausemenü.</p></dd>
+<dt id="scripts-hud-gd-_set_paused"><code>func <b>_set_paused</b>(on: bool) → void</code></dt><dd><p class="doc">Pausiert den SceneTree und blendet das Pausemenü ein oder aus. Im Netzwerkspiel läuft das Rennen weiter, nur das Menü erscheint.</p></dd>
+<dt id="scripts-hud-gd-_make_pause"><code>func <b>_make_pause</b>() → PanelContainer</code></dt><dd><p class="doc">Pausemenü mit „Weiterfahren“ und „Rennen aufgeben“.</p></dd>
+<dt id="scripts-hud-gd-show_results"><code>func <b>show_results</b>(res: Dictionary) → void</code></dt><dd><p class="doc">Ergebnisfenster: Titel, BBCode-Text und ein Knopf (Werte vom Rennen, siehe race._end_race).</p></dd>
+</dl>
+<div class="inner"><h4>Innere Klasse <code>Minimap</code> <span class="ext">extends Control</span></h4><p class="doc">Minikarte oben rechts.</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-hud-gd-Minimap-race"><code>var <b>race</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-Minimap-pts"><code>var <b>pts</b> = <span class="val">PackedVector2Array()</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-Minimap-sc"><code>var <b>sc</b> = <span class="val">1.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-hud-gd-Minimap-off"><code>var <b>off</b> = <span class="val">Vector2.ZERO</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-hud-gd-Minimap-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Berechnet Maßstab und Versatz, damit die ganze Strecke in die Karte passt.</p></dd>
+<dt id="scripts-hud-gd-Minimap-_process"><code>func <b>_process</b>(_d: float) → void</code></dt><dd><p class="doc">Minikarte jeden Frame neu zeichnen.</p></dd>
+<dt id="scripts-hud-gd-Minimap-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Strecke, Startpunkt und Wagen als Punkte (Spieler gelb, Wracks grau).</p></dd>
+</dl>
+</div>
+</section><section class="script" id="scripts-items-gd">
+<h3><code>scripts/items.gd</code> <span class="ext">extends RefCounted</span></h3>
+<p class="doc">Beute im Diablo-Stil: Seltenheitsstufen, zufällige Affixe, Präfix/Suffix-Namen, Legendäre.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-items-gd-SLOTS"><code>const <b>SLOTS</b> = <span class="val">[&quot;Waffe&quot;, &quot;Motor&quot;, &quot;Reifen&quot;, &quot;Panzerung&quot;, &quot;Heck&quot;, &quot;Talisman&quot;]</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-RARITY_NAMES"><code>const <b>RARITY_NAMES</b> = <span class="val">[&quot;Schrott&quot;, &quot;Magisch&quot;, &quot;Selten&quot;, &quot;Legendär&quot;]</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-RARITY_COLORS"><code>const <b>RARITY_COLORS</b> = <span class="val">[Color(0.78, 0.74, 0.68), Color(0.45, 0.62, 1.0), Color(1.0, …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-BASE_STATS"><code>const <b>BASE_STATS</b> = <span class="val">{ …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-STAT_INFO"><code>const <b>STAT_INFO</b> = <span class="val">{ …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-SLOT_AFFIXES"><code>const <b>SLOT_AFFIXES</b> = <span class="val">{ …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-BASES"><code>const <b>BASES</b> = <span class="val">{ …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-UNIQUES"><code>const <b>UNIQUES</b> = <span class="val">[ …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-SPECIALS"><code>const <b>SPECIALS</b> = <span class="val">{ …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-WEAPON_INFO"><code>const <b>WEAPON_INFO</b> = <span class="val">{ …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-CHASSIS"><code>const <b>CHASSIS</b> = <span class="val">[ …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-RARE_A"><code>const <b>RARE_A</b> = <span class="val">[&quot;Teufels&quot;, &quot;Rost&quot;, &quot;Aschen&quot;, &quot;Diesel&quot;, &quot;Geier&quot;, &quot;Knochen&quot;, …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-RARE_B"><code>const <b>RARE_B</b> = <span class="val">[&quot;schrei&quot;, &quot;zahn&quot;, &quot;biss&quot;, &quot;fluch&quot;, &quot;kuss&quot;, &quot;gebet&quot;, &quot;hunger …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-SUMMARY_KEYS"><code>const <b>SUMMARY_KEYS</b> = <span class="val">[&quot;max_speed&quot;, &quot;accel&quot;, &quot;handling&quot;, &quot;grip&quot;, &quot;armor&quot;, &quot;regen&quot;, …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-items-gd-SUMMARY_LABELS"><code>const <b>SUMMARY_LABELS</b> = <span class="val">{ …</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-items-gd-find_chassis"><code>static func <b>find_chassis</b>(id: String) → Dictionary</code></dt><dd><p class="doc">Chassis-Daten zu einer ID, sonst die Rostlaube.</p></dd>
+<dt id="scripts-items-gd-find_base"><code>static func <b>find_base</b>(slot: String, base_name: String) → Dictionary</code></dt><dd><p class="doc">Basistyp eines Slots nach Namen, sonst der erste Basistyp des Slots.</p></dd>
+<dt id="scripts-items-gd-level_scale"><code>static func <b>level_scale</b>(level: int) → float</code></dt><dd><p class="doc">Wertefaktor für Affixe auf einer Stufe: +12 % pro Stufe.</p></dd>
+<dt id="scripts-items-gd-round_to"><code>static func <b>round_to</b>(v: float, dec: int) → float</code></dt><dd><p class="doc">Rundet auf <code>dec</code> Nachkommastellen.</p></dd>
+<dt id="scripts-items-gd-roll_value"><code>static func <b>roll_value</b>(stat: String, level: int) → float</code></dt><dd><p class="doc">Würfelt den Wert eines Affixes auf einer Stufe (Minen: ganze Zahlen).</p></dd>
+<dt id="scripts-items-gd-roll_rarity"><code>static func <b>roll_rarity</b>(luck: float, level: int, min_r: int = 0) → int</code></dt><dd><p class="doc">Würfelt die Seltenheit. Plünderglück (luck, %) und Stufe verschieben den Wurf nach oben. Schwellen: &gt;0,5 magisch, &gt;0,85 selten, &gt;0,975 legendär.</p></dd>
+<dt id="scripts-items-gd-roll_item"><code>static func <b>roll_item</b>(level: int, luck: float = 0.0, min_r: int = 0, slot: String = &quot;&quot;) → Dictionary</code></dt><dd><p class="doc">Würfelt ein komplettes Teil. Optional mit Mindestseltenheit und festem Slot. Bei legendärem Wurf wird ein passendes Unikat gewählt.</p></dd>
+<dt id="scripts-items-gd-make_item"><code>static func <b>make_item</b>(slot: String, base: Dictionary, rarity: int, level: int) → Dictionary</code></dt><dd><p class="doc">Erzeugt ein Teil aus Basistyp, Seltenheit und Stufe: 0 / 1–2 / 3–4 zufällige Affixe.</p></dd>
+<dt id="scripts-items-gd-make_unique"><code>static func <b>make_unique</b>(u: Dictionary, level: int) → Dictionary</code></dt><dd><p class="doc">Erzeugt ein legendäres Unikat; seine festen Affixe skalieren mit der Stufe (±10 % Streuung).</p></dd>
+<dt id="scripts-items-gd-make_name"><code>static func <b>make_name</b>(item: Dictionary) → String</code></dt><dd><p class="doc">Name nach Seltenheit: Basisname, „Präfix-Basis Suffix“ (magisch) oder Fantasiename (selten).</p></dd>
+<dt id="scripts-items-gd-item_value"><code>static func <b>item_value</b>(item: Dictionary) → int</code></dt><dd><p class="doc">Schrottwert in $: wächst quadratisch mit der Seltenheit und linear mit der Stufe.</p></dd>
+<dt id="scripts-items-gd-fmt_stat"><code>static func <b>fmt_stat</b>(stat: String, v: float) → String</code></dt><dd><p class="doc">Formatiert einen Wert lesbar, z. B. „+12% Feuerrate“ oder „-15 Topspeed“.</p></dd>
+<dt id="scripts-items-gd-compute_stats"><code>static func <b>compute_stats</b>(equip: Dictionary, chassis_id: String = &quot;rostlaube&quot;) → Dictionary</code></dt><dd><p class="doc">Berechnet die Endwerte eines Wagens: Grundwerte + Chassis + Implizite + Affixe. Fügt &quot;weapon&quot;, &quot;specials&quot; und &quot;chassis&quot; hinzu und hält Mindestwerte ein.</p></dd>
+<dt id="scripts-items-gd-tooltip"><code>static func <b>tooltip</b>(item: Dictionary) → String</code></dt><dd><p class="doc">Diablo-artiger Tooltip als BBCode: Name, Typzeile, Grundwerte, Affixe (blau), Spezialeffekt.</p></dd>
+<dt id="scripts-items-gd-_num"><code>static func <b>_num</b>(v: float) → String</code></dt><dd><p class="doc">Zahl kompakt formatieren: ganze Zahlen ohne Nachkommastellen.</p></dd>
+<dt id="scripts-items-gd-stats_bbcode"><code>static func <b>stats_bbcode</b>(s: Dictionary) → String</code></dt><dd><p class="doc">Werteübersicht eines Wagens als zweispaltige BBCode-Tabelle.</p></dd>
+<dt id="scripts-items-gd-compare_bbcode"><code>static func <b>compare_bbcode</b>(equip: Dictionary, item: Dictionary, chassis_id: String = &quot;rostlaube&quot;) → String</code></dt><dd><p class="doc">Vergleich: was ändert sich, wenn <code>item</code> statt des aktuellen Teils ausgerüstet wird?</p></dd>
+<dt id="scripts-items-gd-diff_bbcode"><code>static func <b>diff_bbcode</b>(a: Dictionary, b: Dictionary) → String</code></dt><dd><p class="doc">Unterschiede zwischen zwei Wertesätzen als farbige Liste (grün besser, rot schlechter).</p></dd>
+</dl>
+</section><section class="script" id="scripts-main-gd">
+<h3><code>scripts/main.gd</code> <span class="ext">extends Node</span></h3>
+<p class="doc">Navigation zwischen Hauptmenü, Werkstatt (Kampagne), Splitscreen-Lobby, Netzwerk-Lobby und Rennen. Das Rennen heißt immer „Race“ und hängt direkt unter /root/Main, damit die RPC-Pfade auf allen Rechnern übereinstimmen.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-main-gd-MenuScript"><code>const <b>MenuScript</b> = <span class="val">preload(&quot;res://scripts/menu.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-main-gd-GarageScript"><code>const <b>GarageScript</b> = <span class="val">preload(&quot;res://scripts/garage.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-main-gd-SplitLobbyScript"><code>const <b>SplitLobbyScript</b> = <span class="val">preload(&quot;res://scripts/split_lobby.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-main-gd-NetLobbyScript"><code>const <b>NetLobbyScript</b> = <span class="val">preload(&quot;res://scripts/net_lobby.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-main-gd-RaceScript"><code>const <b>RaceScript</b> = <span class="val">preload(&quot;res://scripts/race.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-main-gd-current"><code>var <b>current</b>: Node</code></dt><dd><p class="doc">Aktueller Bildschirm (Menü, Werkstatt, Lobby oder Rennen).</p></dd>
+<dt id="scripts-main-gd-split_box"><code>var <b>split_box</b>: Control</code></dt><dd><p class="doc">Beim Splitscreen: der Container mit den beiden Viewports.</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-main-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Startet im Hauptmenü und hört auf Netzwerkereignisse.</p></dd>
+<dt id="scripts-main-gd-_clear"><code>func <b>_clear</b>() → void</code></dt><dd><p class="doc">Entfernt den aktuellen Bildschirm samt Splitscreen-Viewports.</p></dd>
+<dt id="scripts-main-gd-_swap"><code>func <b>_swap</b>(n: Node) → void</code></dt><dd><p class="doc">Ersetzt den aktuellen Bildschirm durch <code>n</code> (Rennen heißen „Race“).</p></dd>
+<dt id="scripts-main-gd-show_menu"><code>func <b>show_menu</b>(info: String = &quot;&quot;) → void</code></dt><dd><p class="doc">Hauptmenü; <code>info</code> erscheint als Hinweis (z. B. nach Verbindungsabbruch).</p></dd>
+<dt id="scripts-main-gd-_on_menu"><code>func <b>_on_menu</b>(what: String) → void</code></dt><dd><p class="doc">Auswahl im Hauptmenü.</p></dd>
+<dt id="scripts-main-gd-show_garage"><code>func <b>show_garage</b>() → void</code></dt><dd><p class="doc">Werkstatt der Kampagne.</p></dd>
+<dt id="scripts-main-gd-show_split_lobby"><code>func <b>show_split_lobby</b>() → void</code></dt><dd><p class="doc">Splitscreen-Lobby.</p></dd>
+<dt id="scripts-main-gd-show_net_lobby"><code>func <b>show_net_lobby</b>() → void</code></dt><dd><p class="doc">Netzwerk-Lobby (verlassen trennt die Verbindung).</p></dd>
+<dt id="scripts-main-gd-_start_race"><code>func <b>_start_race</b>(cfg: Dictionary) → void</code></dt><dd><p class="doc">Baut ein Rennen aus einer Konfiguration. Bei zwei lokalen Spielern entstehen zwei nebeneinanderliegende SubViewports, die sich die Spielwelt des Hauptfensters teilen.</p></dd>
+<dt id="scripts-main-gd-_on_race_over"><code>func <b>_on_race_over</b>(mode: String) → void</code></dt><dd><p class="doc">Nach dem Rennen zurück zum passenden Bildschirm.</p></dd>
+<dt id="scripts-main-gd-_on_connection_lost"><code>func <b>_on_connection_lost</b>() → void</code></dt><dd><p class="doc">Verbindung zum Host verloren.</p></dd>
+<dt id="scripts-main-gd-_on_peer_disconnected"><code>func <b>_on_peer_disconnected</b>(id: int) → void</code></dt><dd><p class="doc">Ein Mitspieler ist weg: im laufenden Rennen scheidet sein Wagen aus.</p></dd>
+</dl>
+</section><section class="script" id="scripts-menu-gd">
+<h3><code>scripts/menu.gd</code> <span class="ext">extends Control</span></h3>
+<p class="doc">Hauptmenü: Kampagne fortsetzen oder neu beginnen, Splitscreen, Netzwerkspiel, Beenden.</p>
+<h4>Signale</h4><dl class="members">
+<dt id="scripts-menu-gd-chosen"><code>signal <b>chosen</b>(what: String)</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-menu-gd-W"><code>const <b>W</b> = <span class="val">preload(&quot;res://scripts/widgets.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-menu-gd-info"><code>var <b>info</b> = <span class="val">&quot;&quot;</span></code></dt><dd><p class="doc">Hinweis unter den Knöpfen (z. B. „Verbindung verloren“).</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-menu-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Baut Logo, Knöpfe und Steuerungshinweise.</p></dd>
+<dt id="scripts-menu-gd-_big"><code>func <b>_big</b>(parent: Node, text: String, what: String) → Button</code></dt><dd><p class="doc">Großer Menüknopf, der <code>chosen(what)</code> sendet.</p></dd>
+</dl>
+</section><section class="script" id="scripts-mine-gd">
+<h3><code>scripts/mine.gd</code> <span class="ext">extends Node2D</span></h3>
+<p class="doc">Mine: scharf nach kurzer Zeit, trifft jeden – auch den Leger, wenn er zu lange trödelt.</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-mine-gd-race"><code>var <b>race</b>: Node</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-mine-gd-owner_car"><code>var <b>owner_car</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-mine-gd-damage"><code>var <b>damage</b> = <span class="val">40.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-mine-gd-arm_t"><code>var <b>arm_t</b> = <span class="val">0.5</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-mine-gd-owner_safe"><code>var <b>owner_safe</b> = <span class="val">1.5</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-mine-gd-t"><code>var <b>t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-mine-gd-net_id"><code>var <b>net_id</b> = <span class="val">0</span></code></dt><dd><p class="doc">Netzwerk-ID (siehe race.net_objects).</p></dd>
+<dt id="scripts-mine-gd-visual_only"><code>var <b>visual_only</b> = <span class="val">false</span></code></dt><dd><p class="doc">Nur Anzeige (Netzwerk-Client).</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-mine-gd-setup"><code>func <b>setup</b>(p_race: Node, p_owner, pos: Vector2, dmg: float) → void</code></dt><dd><p class="doc">Setzt Rennen, Leger, Position und Explosionsschaden.</p></dd>
+<dt id="scripts-mine-gd-_physics_process"><code>func <b>_physics_process</b>(delta: float) → void</code></dt><dd><p class="doc">Nach <code>arm_t</code> scharf. Fährt ein Wagen näher als 28 px heran, explodiert die Mine. Der Leger ist nur während <code>owner_safe</code> Sekunden immun.</p></dd>
+<dt id="scripts-mine-gd-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Dunkle Scheibe mit Zündern und blinkendem Licht, sobald die Mine scharf ist.</p></dd>
+</dl>
+</section><section class="script" id="scripts-net-gd">
+<h3><code>scripts/net.gd</code> <span class="ext">extends Node</span></h3>
+<p class="doc">Autoload &quot;Net&quot;: Netzwerkspiel über ENet (UDP). Ein Spieler hostet, bis zu drei treten bei. Verwaltet die Lobby (Spielerliste mit Name, Wagen und Waffe) und verteilt den Rennstart. Das Rennen selbst synchronisiert race.gd (Host rechnet, Clients zeigen an).</p>
+<h4>Signale</h4><dl class="members">
+<dt id="scripts-net-gd-roster_changed"><code>signal <b>roster_changed</b>()</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-race_requested"><code>signal <b>race_requested</b>(cfg: Dictionary)</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-connection_failed"><code>signal <b>connection_failed</b>()</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-connection_lost"><code>signal <b>connection_lost</b>()</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-joined"><code>signal <b>joined</b>()</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-net-gd-PORT"><code>const <b>PORT</b> = <span class="val">24680</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-MAX_CLIENTS"><code>const <b>MAX_CLIENTS</b> = <span class="val">3</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-COLORS"><code>const <b>COLORS</b> = <span class="val">[Color(0.86, 0.45, 0.12), Color(0.2, 0.55, 0.85), Color(0.3, …</span></code></dt><dd><p class="doc">Lackfarben der menschlichen Spieler in Beitrittsreihenfolge.</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-net-gd-players"><code>var <b>players</b>: Dictionary = <span class="val">{}</span></code></dt><dd><p class="doc">Spielerliste: Peer-ID → {&quot;name&quot;, &quot;chassis&quot;, &quot;weapon&quot;}.</p></dd>
+<dt id="scripts-net-gd-my_name"><code>var <b>my_name</b> = <span class="val">&quot;Fahrer&quot;</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-my_chassis"><code>var <b>my_chassis</b> = <span class="val">&quot;rostlaube&quot;</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-my_weapon"><code>var <b>my_weapon</b> = <span class="val">&quot;MG&quot;</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-net-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Verbindet die Signale der MultiplayerAPI.</p></dd>
+<dt id="scripts-net-gd-active"><code>func <b>active</b>() → bool</code></dt><dd><p class="doc">Läuft gerade ein Netzwerkspiel (als Host oder Client)?</p></dd>
+<dt id="scripts-net-gd-is_host"><code>func <b>is_host</b>() → bool</code></dt><dd><p class="doc">Ist diese Maschine der Host?</p></dd>
+<dt id="scripts-net-gd-my_info"><code>func <b>my_info</b>() → Dictionary</code></dt><dd><p class="doc">Eigene Lobby-Angaben.</p></dd>
+<dt id="scripts-net-gd-host"><code>func <b>host</b>(port: int = PORT) → int</code></dt><dd><p class="doc">Startet einen Server auf <code>port</code>. Gibt einen Godot-Fehlercode zurück (OK = 0).</p></dd>
+<dt id="scripts-net-gd-join"><code>func <b>join</b>(address: String, port: int = PORT) → int</code></dt><dd><p class="doc">Verbindet sich mit einem Host. Das Ergebnis kommt über <code>joined</code> oder <code>connection_failed</code>.</p></dd>
+<dt id="scripts-net-gd-leave"><code>func <b>leave</b>() → void</code></dt><dd><p class="doc">Verlässt das Netzwerkspiel und schließt die Verbindung.</p></dd>
+<dt id="scripts-net-gd-_reset"><code>func <b>_reset</b>() → void</code></dt><dd><p class="doc">Zurück in den Offline-Zustand.</p></dd>
+<dt id="scripts-net-gd-update_me"><code>func <b>update_me</b>() → void</code></dt><dd><p class="doc">Eigene Angaben geändert (Name, Wagen, Waffe): an den Host melden bzw. als Host verteilen.</p></dd>
+<dt id="scripts-net-gd-_on_failed"><code>func <b>_on_failed</b>() → void</code></dt><dd><p class="doc">Client: Verbindung kam nicht zustande.</p></dd>
+<dt id="scripts-net-gd-_on_lost"><code>func <b>_on_lost</b>() → void</code></dt><dd><p class="doc">Client: Host ist weg.</p></dd>
+<dt id="scripts-net-gd-_on_connected"><code>func <b>_on_connected</b>() → void</code></dt><dd><p class="doc">Client: erfolgreich verbunden, beim Host anmelden.</p></dd>
+<dt id="scripts-net-gd-_on_peer_connected"><code>func <b>_on_peer_connected</b>(_id: int) → void</code></dt><dd><p class="doc">Host: ein neuer Peer ist da; die Anmeldung folgt per _register.</p></dd>
+<dt id="scripts-net-gd-_on_peer_disconnected"><code>func <b>_on_peer_disconnected</b>(id: int) → void</code></dt><dd><p class="doc">Host: ein Peer ist weg; aus der Liste nehmen und allen Bescheid geben.</p></dd>
+<dt id="scripts-net-gd-_register"><code>func <b>_register</b>(info: Dictionary) → void</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-_sync_roster"><code>func <b>_sync_roster</b>(p: Dictionary) → void</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net-gd-start_race"><code>func <b>start_race</b>(track: int, laps: int, ai_count: int) → void</code></dt><dd><p class="doc">Host: baut die Rennkonfiguration (Menschen plus KI-Auffüllung) und startet überall das Rennen.</p></dd>
+<dt id="scripts-net-gd-arena_ai"><code>static func <b>arena_ai</b>(count: int) → Array</code></dt><dd><p class="doc">KI-Gegner mit Arena-Ausrüstung für Splitscreen und Netzwerk.</p></dd>
+<dt id="scripts-net-gd-_begin"><code>func <b>_begin</b>(cfg: Dictionary) → void</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+</section><section class="script" id="scripts-net_lobby-gd">
+<h3><code>scripts/net_lobby.gd</code> <span class="ext">extends Control</span></h3>
+<p class="doc">Netzwerk-Lobby. Ohne Verbindung: Name und Adresse eingeben, hosten oder beitreten. Verbunden: Spielerliste, eigener Wagen und Waffe; der Host wählt Strecke, Runden, KI und startet.</p>
+<h4>Signale</h4><dl class="members">
+<dt id="scripts-net_lobby-gd-back"><code>signal <b>back</b>()</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-net_lobby-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-TrackScript"><code>const <b>TrackScript</b> = <span class="val">preload(&quot;res://scripts/track.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-W"><code>const <b>W</b> = <span class="val">preload(&quot;res://scripts/widgets.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-WEAPONS"><code>const <b>WEAPONS</b> = <span class="val">[&quot;MG&quot;, &quot;Schrotspritze&quot;, &quot;Nietkanone&quot;]</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-net_lobby-gd-address"><code>var <b>address</b> = <span class="val">&quot;127.0.0.1&quot;</span></code></dt><dd><p class="doc">Gemerkte Eingaben und Host-Einstellungen.</p></dd>
+<dt id="scripts-net_lobby-gd-track"><code>var <b>track</b> = <span class="val">0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-laps"><code>var <b>laps</b> = <span class="val">3</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-ai"><code>var <b>ai</b> = <span class="val">1</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-body"><code>var <b>body</b>: VBoxContainer</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-status_l"><code>var <b>status_l</b>: Label</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-roster_rt"><code>var <b>roster_rt</b>: RichTextLabel</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-preview"><code>var <b>preview</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-net_lobby-gd-track_preview"><code>var <b>track_preview</b></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-net_lobby-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Baut das Grundgerüst und verbindet die Signale von Net.</p></dd>
+<dt id="scripts-net_lobby-gd-_status"><code>func <b>_status</b>(t: String) → void</code></dt><dd><p class="doc">Statuszeile setzen.</p></dd>
+<dt id="scripts-net_lobby-gd-_rebuild"><code>func <b>_rebuild</b>() → void</code></dt><dd><p class="doc">Baut je nach Zustand die Verbindungsmaske oder die Lobby neu auf.</p></dd>
+<dt id="scripts-net_lobby-gd-_build_connect"><code>func <b>_build_connect</b>() → void</code></dt><dd><p class="doc">Maske ohne Verbindung: Name, Adresse, Hosten/Beitreten.</p></dd>
+<dt id="scripts-net_lobby-gd-_build_lobby"><code>func <b>_build_lobby</b>() → void</code></dt><dd><p class="doc">Lobby mit Verbindung: Spielerliste, eigene Wahl, Host-Einstellungen, Start.</p></dd>
+<dt id="scripts-net_lobby-gd-_refresh"><code>func <b>_refresh</b>() → void</code></dt><dd><p class="doc">Aktualisiert Spielerliste und Vorschauen.</p></dd>
+<dt id="scripts-net_lobby-gd-_caption"><code>func <b>_caption</b>(t: String) → Label</code></dt><dd><p class="doc">Kleine graue Beschriftung.</p></dd>
+<dt id="scripts-net_lobby-gd-_on_host"><code>func <b>_on_host</b>() → void</code></dt><dd><p class="doc">Server starten.</p></dd>
+<dt id="scripts-net_lobby-gd-_on_join"><code>func <b>_on_join</b>() → void</code></dt><dd><p class="doc">Mit Host verbinden.</p></dd>
+<dt id="scripts-net_lobby-gd-_set_chassis"><code>func <b>_set_chassis</b>(i: int) → void</code></dt><dd><p class="doc">Eigenen Wagen gewählt.</p></dd>
+<dt id="scripts-net_lobby-gd-_set_weapon"><code>func <b>_set_weapon</b>(i: int) → void</code></dt><dd><p class="doc">Eigene Waffe gewählt.</p></dd>
+<dt id="scripts-net_lobby-gd-_set_track"><code>func <b>_set_track</b>(i: int) → void</code></dt><dd><p class="doc">Host: Strecke gewählt.</p></dd>
+<dt id="scripts-net_lobby-gd-_set_laps"><code>func <b>_set_laps</b>(i: int) → void</code></dt><dd><p class="doc">Host: Rundenzahl gewählt.</p></dd>
+<dt id="scripts-net_lobby-gd-_set_ai"><code>func <b>_set_ai</b>(i: int) → void</code></dt><dd><p class="doc">Host: Anzahl KI-Gegner gewählt.</p></dd>
+</dl>
+</section><section class="script" id="scripts-pickup-gd">
+<h3><code>scripts/pickup.gd</code> <span class="ext">extends Node2D</span></h3>
+<p class="doc">Aufsammelbares: Geld, Reparatur, Minen, Nitro, Beutekiste oder fallengelassene Beute.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-pickup-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-pickup-gd-race"><code>var <b>race</b>: Node</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-pickup-gd-kind"><code>var <b>kind</b> = <span class="val">&quot;money&quot;</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-pickup-gd-item"><code>var <b>item</b> = <span class="val">null</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-pickup-gd-t"><code>var <b>t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-pickup-gd-net_id"><code>var <b>net_id</b> = <span class="val">0</span></code></dt><dd><p class="doc">Netzwerk-ID (siehe race.net_objects).</p></dd>
+<dt id="scripts-pickup-gd-visual_only"><code>var <b>visual_only</b> = <span class="val">false</span></code></dt><dd><p class="doc">Nur Anzeige (Netzwerk-Client).</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-pickup-gd-setup"><code>func <b>setup</b>(p_race: Node, p_kind: String, pos: Vector2, p_item = null) → void</code></dt><dd><p class="doc">Setzt Rennen, Art (money, repair, mines, nitro, crate, loot), Position und bei &quot;loot&quot; das Item.</p></dd>
+<dt id="scripts-pickup-gd-_physics_process"><code>func <b>_physics_process</b>(delta: float) → void</code></dt><dd><p class="doc">Prüft jeden Frame, ob ein Wagen das Pickup berührt. Geld, Kisten und Beute sammelt nur der Spieler ein; Reparatur, Minen und Nitro nimmt auch die KI.</p></dd>
+<dt id="scripts-pickup-gd-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Zeichnet das Symbol der Art. Beute zeigt zusätzlich ihren Namen in Seltenheitsfarbe, legendäre Beute einen Lichtstrahl (wie in Diablo).</p></dd>
+</dl>
+</section><section class="script" id="scripts-race-gd">
+<h3><code>scripts/race.gd</code> <span class="ext">extends Node2D</span></h3>
+<p class="doc">Ein Rennen in einem von drei Modi: - &quot;campaign&quot;: ein Spieler gegen Ligagegner, mit Beute, Geld und Punkten, - &quot;split&quot;: zwei Spieler an einem Rechner (geteilter Bildschirm), optional KI, - &quot;net&quot;: Netzwerkspiel; der Host rechnet alles, Clients zeigen Zustände an und senden Eingaben.  Konfiguration <code>cfg</code> (vor add_child setzen): {&quot;mode&quot;, &quot;track&quot;, &quot;laps&quot;, &quot;level&quot;, &quot;entrants&quot;: [Teilnehmer …]} Teilnehmer: {&quot;name&quot;, &quot;color&quot;, &quot;chassis&quot;, &quot;equip&quot;, &quot;kind&quot;: &quot;human&quot;|&quot;ai&quot;, &quot;peer&quot;, &quot;input&quot;, &quot;diff&quot;, &quot;hp_mult&quot;, &quot;ai_skill&quot;} Für Splitscreen setzt main.gd zusätzlich <code>view_ports</code> (ein Viewport je lokalem Spieler).</p>
+<h4>Signale</h4><dl class="members">
+<dt id="scripts-race-gd-race_over"><code>signal <b>race_over</b>()</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-race-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-Campaign"><code>const <b>Campaign</b> = <span class="val">preload(&quot;res://scripts/campaign.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-TrackScript"><code>const <b>TrackScript</b> = <span class="val">preload(&quot;res://scripts/track.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-CarScript"><code>const <b>CarScript</b> = <span class="val">preload(&quot;res://scripts/car.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-PickupScript"><code>const <b>PickupScript</b> = <span class="val">preload(&quot;res://scripts/pickup.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-MineScript"><code>const <b>MineScript</b> = <span class="val">preload(&quot;res://scripts/mine.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-FireScript"><code>const <b>FireScript</b> = <span class="val">preload(&quot;res://scripts/firepatch.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-BulletScript"><code>const <b>BulletScript</b> = <span class="val">preload(&quot;res://scripts/bullet.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-HudScript"><code>const <b>HudScript</b> = <span class="val">preload(&quot;res://scripts/hud.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-FX"><code>const <b>FX</b> = <span class="val">preload(&quot;res://scripts/fx.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-SNAP_STRIDE"><code>const <b>SNAP_STRIDE</b> = <span class="val">14</span></code></dt><dd><p class="doc">Werte pro Wagen im Zustandspaket.</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-race-gd-cfg"><code>var <b>cfg</b>: Dictionary = <span class="val">{}</span></code></dt><dd><p class="doc">Rennkonfiguration (siehe Skriptbeschreibung).</p></dd>
+<dt id="scripts-race-gd-mode"><code>var <b>mode</b> = <span class="val">&quot;campaign&quot;</span></code></dt><dd><p class="doc">&quot;campaign&quot;, &quot;split&quot; oder &quot;net&quot;.</p></dd>
+<dt id="scripts-race-gd-net_role"><code>var <b>net_role</b> = <span class="val">&quot;none&quot;</span></code></dt><dd><p class="doc">&quot;none&quot; (offline), &quot;host&quot; oder &quot;client&quot;.</p></dd>
+<dt id="scripts-race-gd-track_idx"><code>var <b>track_idx</b> = <span class="val">0</span></code></dt><dd><p class="doc">Index der Strecke in TrackScript.TRACKS.</p></dd>
+<dt id="scripts-race-gd-laps"><code>var <b>laps</b> = <span class="val">3</span></code></dt><dd><p class="doc">Rundenzahl.</p></dd>
+<dt id="scripts-race-gd-level"><code>var <b>level</b> = <span class="val">1</span></code></dt><dd><p class="doc">Gegner- und Beutestufe dieses Rennens.</p></dd>
+<dt id="scripts-race-gd-track"><code>var <b>track</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-skids"><code>var <b>skids</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-ground"><code>var <b>ground</b>: Node2D</code></dt><dd><p class="doc">Ebene für Pickups, Minen und Feuer (unter den Autos).</p></dd>
+<dt id="scripts-race-gd-car_layer"><code>var <b>car_layer</b>: Node2D</code></dt><dd><p class="doc">Ebene für die Wagen.</p></dd>
+<dt id="scripts-race-gd-fx_layer"><code>var <b>fx_layer</b>: Node2D</code></dt><dd><p class="doc">Ebene für Geschosse, Partikel und Texte (über den Autos).</p></dd>
+<dt id="scripts-race-gd-cars"><code>var <b>cars</b>: Array = <span class="val">[]</span></code></dt><dd><p class="doc">Alle Wagen in Startreihenfolge.</p></dd>
+<dt id="scripts-race-gd-local_cars"><code>var <b>local_cars</b>: Array = <span class="val">[]</span></code></dt><dd><p class="doc">Wagen, die auf diesem Rechner gesteuert werden (je einer pro Ansicht).</p></dd>
+<dt id="scripts-race-gd-player"><code>var <b>player</b></code></dt><dd><p class="doc">Erster lokaler Wagen (in der Kampagne der Spieler).</p></dd>
+<dt id="scripts-race-gd-view_ports"><code>var <b>view_ports</b>: Array = <span class="val">[]</span></code></dt><dd><p class="doc">Optional: Viewports für den geteilten Bildschirm, einer je lokalem Spieler.</p></dd>
+<dt id="scripts-race-gd-views"><code>var <b>views</b>: Array = <span class="val">[]</span></code></dt><dd><p class="doc">Ansichten: {&quot;car&quot;, &quot;camera&quot;, &quot;hud&quot;, &quot;shake&quot;}.</p></dd>
+<dt id="scripts-race-gd-running"><code>var <b>running</b> = <span class="val">false</span></code></dt><dd><p class="doc">Countdown vorbei, Rennen läuft.</p></dd>
+<dt id="scripts-race-gd-ended"><code>var <b>ended</b> = <span class="val">false</span></code></dt><dd><p class="doc">Rennen ausgewertet.</p></dd>
+<dt id="scripts-race-gd-gave_up"><code>var <b>gave_up</b> = <span class="val">false</span></code></dt><dd><p class="doc">Spieler hat aufgegeben.</p></dd>
+<dt id="scripts-race-gd-countdown"><code>var <b>countdown</b> = <span class="val">3.9</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-race_time"><code>var <b>race_time</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-end_timer"><code>var <b>end_timer</b> = <span class="val">-1.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-pickup_t"><code>var <b>pickup_t</b> = <span class="val">3.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-finish_order"><code>var <b>finish_order</b>: Array = <span class="val">[]</span></code></dt><dd><p class="doc">Wagen in der Reihenfolge ihrer Zielankunft.</p></dd>
+<dt id="scripts-race-gd-death_order"><code>var <b>death_order</b>: Array = <span class="val">[]</span></code></dt><dd><p class="doc">Wagen in der Reihenfolge ihrer Zerstörung.</p></dd>
+<dt id="scripts-race-gd-earnings"><code>var <b>earnings</b> = <span class="val">0</span></code></dt><dd><p class="doc">Kopf- und Fundgeld des Spielers in diesem Rennen (Kampagne).</p></dd>
+<dt id="scripts-race-gd-loot_got"><code>var <b>loot_got</b>: Array = <span class="val">[]</span></code></dt><dd><p class="doc">In diesem Rennen eingesammelte Teile (Kampagne).</p></dd>
+<dt id="scripts-race-gd-ready_peers"><code>var <b>ready_peers</b>: Dictionary = <span class="val">{}</span></code></dt><dd><p class="doc">Host: Peers, deren Rennen aufgebaut ist und die Daten empfangen.</p></dd>
+<dt id="scripts-race-gd-waiting"><code>var <b>waiting</b> = <span class="val">false</span></code></dt><dd><p class="doc">Host: wartet noch auf Clients, bevor der Countdown startet.</p></dd>
+<dt id="scripts-race-gd-wait_t"><code>var <b>wait_t</b> = <span class="val">0.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-net_objects"><code>var <b>net_objects</b>: Dictionary = <span class="val">{}</span></code></dt><dd><p class="doc">Netzwerk-Objekte (Pickups, Minen) nach ID, auf Host und Clients.</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-race-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Baut das Rennen auf: Strecke, Ebenen, Teilnehmer auf der Startaufstellung, je lokalem Spieler eine Kamera mit HUD, erste Pickups. Im Netz meldet sich der Client beim Host.</p></dd>
+<dt id="scripts-race-gd-_make_views"><code>func <b>_make_views</b>() → void</code></dt><dd><p class="doc">Legt für jeden lokalen Wagen Kamera und HUD an (beim Splitscreen in dessen Viewport).</p></dd>
+<dt id="scripts-race-gd-_exit_tree"><code>func <b>_exit_tree</b>() → void</code></dt><dd><p class="doc">Entfernt Kameras und HUDs, die in fremden Viewports hängen.</p></dd>
+<dt id="scripts-race-gd-_physics_process"><code>func <b>_physics_process</b>(delta: float) → void</code></dt><dd><p class="doc">Countdown, Rennzeit, Pickups, Rennende; als Host zusätzlich Warten auf Clients und Zustandsversand.</p></dd>
+<dt id="scripts-race-gd-_process"><code>func <b>_process</b>(delta: float) → void</code></dt><dd><p class="doc">Kameras folgen ihren Wagen mit Vorlauf in Fahrtrichtung; Bildschirmwackeln klingt ab.</p></dd>
+<dt id="scripts-race-gd-shake"><code>func <b>shake</b>(a: float, car = null) → void</code></dt><dd><p class="doc">Bildschirmwackeln der Stärke <code>a</code> für die Ansicht von <code>car</code> (null = alle Ansichten).</p></dd>
+<dt id="scripts-race-gd-_human_peers"><code>func <b>_human_peers</b>() → Array</code></dt><dd><p class="doc">Peer-IDs aller menschlichen Teilnehmer.</p></dd>
+<dt id="scripts-race-gd-standings"><code>func <b>standings</b>() → Array</code></dt><dd><p class="doc">Aktuelle Wertung: erst Zielankünfte, dann Fahrende nach Fortschritt, dann Wracks (zuletzt zerstörte zuerst).</p></dd>
+<dt id="scripts-race-gd-kills_text"><code>static func <b>kills_text</b>(n: int) → String</code></dt><dd><p class="doc">„1 Abschuss“ bzw. „n Abschüsse“.</p></dd>
+<dt id="scripts-race-gd-place_of"><code>func <b>place_of</b>(car) → int</code></dt><dd><p class="doc">Platz eines Wagens (beim Client aus dem letzten Zustandspaket des Hosts).</p></dd>
+<dt id="scripts-race-gd-_spawn_pickup"><code>func <b>_spawn_pickup</b>() → void</code></dt><dd><p class="doc">Setzt ein zufälliges Pickup auf die Strecke, nicht in der Nähe eines Wagens. Außerhalb der Kampagne gibt es keine Beutekisten und kein Geld.</p></dd>
+<dt id="scripts-race-gd-_add_pickup"><code>func <b>_add_pickup</b>(kind: String, pos: Vector2, item = null) → void</code></dt><dd><p class="doc">Erzeugt ein Pickup der Art <code>kind</code> an <code>pos</code> (bei Beute mit Item) und meldet es den Clients.</p></dd>
+<dt id="scripts-race-gd-_pickup_args"><code>func <b>_pickup_args</b>(p) → Array</code></dt><dd><p class="doc">Daten, mit denen ein Client ein Pickup nachbaut.</p></dd>
+<dt id="scripts-race-gd-_register_obj"><code>func <b>_register_obj</b>(o) → void</code></dt><dd><p class="doc">Vergibt eine Netzwerk-ID an ein Objekt (Pickup, Mine).</p></dd>
+<dt id="scripts-race-gd-remove_obj"><code>func <b>remove_obj</b>(o) → void</code></dt><dd><p class="doc">Ein Netzwerk-Objekt ist verschwunden (eingesammelt, explodiert).</p></dd>
+<dt id="scripts-race-gd-add_mine"><code>func <b>add_mine</b>(owner_car, pos: Vector2, dmg: float) → void</code></dt><dd><p class="doc">Legt eine Mine (vom Wagen aufgerufen).</p></dd>
+<dt id="scripts-race-gd-add_fire"><code>func <b>add_fire</b>(owner_car, pos: Vector2) → void</code></dt><dd><p class="doc">Legt ein Stück Feuerspur (vom Wagen mit legendärem Motor aufgerufen).</p></dd>
+<dt id="scripts-race-gd-explosion"><code>func <b>explosion</b>(pos: Vector2, radius: float, dmg: float, source, hurt_source: bool, skip) → void</code></dt><dd><p class="doc">Explosion mit Flächenschaden und Rückstoß. <code>hurt_source</code>: trifft auch den Verursacher, <code>skip</code>: dieser Wagen wurde schon direkt getroffen.</p></dd>
+<dt id="scripts-race-gd-on_pickup"><code>func <b>on_pickup</b>(p, car) → void</code></dt><dd><p class="doc">Wirkung eines eingesammelten Pickups auf den Wagen <code>car</code>.</p></dd>
+<dt id="scripts-race-gd-_give_item"><code>func <b>_give_item</b>(it: Dictionary, pos: Vector2, car) → void</code></dt><dd><p class="doc">Legt ein Teil in den Kofferraum (nur Kampagne) und meldet es mit Text, Log und Klang.</p></dd>
+<dt id="scripts-race-gd-on_car_finished"><code>func <b>on_car_finished</b>(car) → void</code></dt><dd><p class="doc">Ein Wagen hat das Ziel erreicht. Sind alle Menschen fertig, endet das Rennen kurz danach.</p></dd>
+<dt id="scripts-race-gd-on_car_destroyed"><code>func <b>on_car_destroyed</b>(car, killer) → void</code></dt><dd><p class="doc">Ein Wagen wurde zerstört: Abschuss zählen, in der Kampagne Kopfgeld und Beute aus dem Wrack.</p></dd>
+<dt id="scripts-race-gd-_check_end"><code>func <b>_check_end</b>() → void</code></dt><dd><p class="doc">Endet das Rennen? Ja, wenn kein Mensch mehr fährt (alle im Ziel oder zerstört).</p></dd>
+<dt id="scripts-race-gd-give_up"><code>func <b>give_up</b>() → void</code></dt><dd><p class="doc">Rennen aufgeben (aus dem Pausemenü). Kampagne: kein Preisgeld, gefundene Beute bleibt. Netzwerk-Client: verlässt das Rennen, sein Wagen scheidet beim Host aus.</p></dd>
+<dt id="scripts-race-gd-net_quit"><code>func <b>net_quit</b>() → void</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-_end_race"><code>func <b>_end_race</b>() → void</code></dt><dd><p class="doc">Wertet das Rennen aus. Kampagne: Preis-, Kopf- und Fundgeld, Ligapunkte, Speichern. Andere Modi: Wertung mit Abschüssen. Das Ergebnis geht an alle Ansichten und Clients.</p></dd>
+<dt id="scripts-race-gd-_campaign_result"><code>func <b>_campaign_result</b>(st: Array, lines: String) → Dictionary</code></dt><dd><p class="doc">Kampagnenauswertung: Geld buchen, Punkte vergeben, Liga weiterschalten, speichern.</p></dd>
+<dt id="scripts-race-gd-leave"><code>func <b>leave</b>() → void</code></dt><dd><p class="doc">Verlässt das Rennen (Werkstatt, Lobby oder Menü – entscheidet main.gd).</p></dd>
+<dt id="scripts-race-gd-ev"><code>func <b>ev</b>(kind: String, args: Array, for_car = null, reliable: bool = true) → void</code></dt><dd><p class="doc">Löst ein sichtbares/hörbares Ereignis aus. Offline und beim Host wird es lokal angezeigt, sofern es für diese Maschine bestimmt ist; der Host schickt es außerdem an die Clients. <code>for_car</code>: null = alle, sonst nur die Maschine, die diesen Wagen steuert. Clients lösen keine Ereignisse aus, sie empfangen sie nur.</p></dd>
+<dt id="scripts-race-gd-_apply_ev"><code>func <b>_apply_ev</b>(kind: String, a: Array) → void</code></dt><dd><p class="doc">Zeigt ein Ereignis auf diesem Rechner an. Einige Arten betreffen nur Clients, weil der Host das Objekt (Kugel, Pickup, Mine …) bereits selbst simuliert.</p></dd>
+<dt id="scripts-race-gd-net_event"><code>func <b>net_event</b>(kind: String, args: Array) → void</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-net_event_u"><code>func <b>net_event_u</b>(kind: String, args: Array) → void</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-net_ready"><code>func <b>net_ready</b>() → void</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-net_input"><code>func <b>net_input</b>(throttle: float, steer: float, fire: bool, mine: bool, nitro: bool) → void</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-on_peer_left"><code>func <b>on_peer_left</b>(p: int) → void</code></dt><dd><p class="doc">Host: ein Mitspieler hat das Spiel verlassen – sein Wagen scheidet aus.</p></dd>
+<dt id="scripts-race-gd-_send_snapshot"><code>func <b>_send_snapshot</b>() → void</code></dt><dd><p class="doc">Host: verschickt den Zustand aller Wagen (30-mal pro Sekunde, unzuverlässig, geordnet).</p></dd>
+<dt id="scripts-race-gd-net_snapshot"><code>func <b>net_snapshot</b>(d: PackedFloat32Array, t: float, cd: float, run: bool) → void</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<div class="inner"><h4>Innere Klasse <code>Skids</code> <span class="ext">extends Node2D</span></h4><p class="doc">Bremsspuren – eine einzige Zeichenschicht für alle Autos.</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-race-gd-Skids-MAX_PTS"><code>var <b>MAX_PTS</b> = <span class="val">8000</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-Skids-pts"><code>var <b>pts</b> = <span class="val">PackedVector2Array()</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-race-gd-Skids-dirty"><code>var <b>dirty</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-race-gd-Skids-add"><code>func <b>add</b>(a: Vector2, b: Vector2) → void</code></dt><dd><p class="doc">Fügt ein Bremsspur-Segment hinzu; alte Segmente fallen bei Überlauf weg.</p></dd>
+<dt id="scripts-race-gd-Skids-_process"><code>func <b>_process</b>(_d: float) → void</code></dt><dd><p class="doc">Neu zeichnen nur, wenn Segmente dazugekommen sind.</p></dd>
+<dt id="scripts-race-gd-Skids-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Alle Spuren in einem einzigen draw_multiline-Aufruf.</p></dd>
+</dl>
+</div>
+</section><section class="script" id="scripts-sfx-gd">
+<h3><code>scripts/sfx.gd</code> <span class="ext">extends Node</span></h3>
+<p class="doc">Autoload &quot;Sfx&quot;: synthetische Soundeffekte ohne Audiodateien. Alle Klänge werden beim Start aus Sinus/Rechteck/Sägezahn und gefiltertem Rauschen erzeugt. Taste M schaltet den Ton stumm.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-sfx-gd-RATE"><code>const <b>RATE</b> = <span class="val">22050</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-sfx-gd-VOLUME"><code>const <b>VOLUME</b> = <span class="val">{ …</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-sfx-gd-MIN_GAP"><code>const <b>MIN_GAP</b> = <span class="val">{ …</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-sfx-gd-sounds"><code>var <b>sounds</b> = <span class="val">{}</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-sfx-gd-engine_stream"><code>var <b>engine_stream</b>: AudioStreamWAV</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-sfx-gd-skid_stream"><code>var <b>skid_stream</b>: AudioStreamWAV</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-sfx-gd-muted"><code>var <b>muted</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-sfx-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Erzeugt alle Klänge und legt Abspieler-Pools an (8 direkte, 28 räumliche) sowie die Stummtaste M.</p></dd>
+<dt id="scripts-sfx-gd-_input"><code>func <b>_input</b>(event: InputEvent) → void</code></dt><dd><p class="doc">Taste M schaltet den Master-Bus stumm bzw. wieder laut.</p></dd>
+<dt id="scripts-sfx-gd-play"><code>func <b>play</b>(sound: String, pos = null, vol: float = 0.0, pitch: float = 1.0) → void</code></dt><dd><p class="doc">Spielt einen Effekt. Mit <code>pos</code> räumlich (Lautstärke/Panorama relativ zur Kamera), sonst direkt.</p></dd>
+<dt id="scripts-sfx-gd-_build"><code>func <b>_build</b>() → void</code></dt><dd><p class="doc">Synthetisiert alle Effekte. Parameter von _gen: Dauer, Start-/Endfrequenz, Ton- und Rauschanteil, Abklingrate, Tiefpass (0..1), Anstiegszeit, Wellenform.</p></dd>
+<dt id="scripts-sfx-gd-_osc"><code>func <b>_osc</b>(wave: String, ph: float) → float</code></dt><dd><p class="doc">Oszillator: liefert für die Phase <code>ph</code> (in Perioden) einen Wert von -1 bis 1.</p></dd>
+<dt id="scripts-sfx-gd-_gen"><code>func <b>_gen</b>(dur: float, f0: float, f1: float, tone: float, noise: float, decay: float, lp: float, attack: float, wave: String) → PackedFloat32Array</code></dt><dd><p class="doc">Ton mit exponentiellem Frequenzverlauf f0→f1 plus tiefpassgefiltertem Rauschen, Hüllkurve: kurzer Anstieg, dann exponentielles Abklingen.</p></dd>
+<dt id="scripts-sfx-gd-_notes"><code>func <b>_notes</b>(freqs: Array, durs: Array, wave: String, decay: float) → PackedFloat32Array</code></dt><dd><p class="doc">Kleine Melodie aus Einzeltönen (Retro-Bleeps).</p></dd>
+<dt id="scripts-sfx-gd-_mix"><code>func <b>_mix</b>(a: PackedFloat32Array, b: PackedFloat32Array, gb: float) → AudioStreamWAV</code></dt><dd><p class="doc">Mischt <code>b</code> mit Gewicht <code>gb</code> in <code>a</code> und gibt das Ergebnis als Stream zurück.</p></dd>
+<dt id="scripts-sfx-gd-_engine"><code>func <b>_engine</b>() → AudioStreamWAV</code></dt><dd><p class="doc">Motor-Schleife: 70 Hz Grundton (315 Samples pro Periode → nahtlose Schleife), Zündungs-Pulsieren.</p></dd>
+<dt id="scripts-sfx-gd-_skid"><code>func <b>_skid</b>() → AudioStreamWAV</code></dt><dd><p class="doc">Reifenquietschen-Schleife: 1 kHz mit Flattern plus Rauschen.</p></dd>
+<dt id="scripts-sfx-gd-_normalize"><code>func <b>_normalize</b>(s: PackedFloat32Array) → PackedFloat32Array</code></dt><dd><p class="doc">Skaliert die Samples auf eine Spitze von 0,9.</p></dd>
+<dt id="scripts-sfx-gd-_wav"><code>func <b>_wav</b>(s: PackedFloat32Array, loop: bool = false) → AudioStreamWAV</code></dt><dd><p class="doc">Wandelt Float-Samples in einen 16-Bit-Mono-AudioStreamWAV um, optional als Endlosschleife.</p></dd>
+</dl>
+</section><section class="script" id="scripts-split_lobby-gd">
+<h3><code>scripts/split_lobby.gd</code> <span class="ext">extends Control</span></h3>
+<p class="doc">Splitscreen-Lobby: Wagen und Waffe für Spieler 1 und 2, Strecke, Runden und KI-Gegner.</p>
+<h4>Signale</h4><dl class="members">
+<dt id="scripts-split_lobby-gd-start"><code>signal <b>start</b>(cfg: Dictionary)</code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-split_lobby-gd-back"><code>signal <b>back</b>()</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-split_lobby-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-split_lobby-gd-TrackScript"><code>const <b>TrackScript</b> = <span class="val">preload(&quot;res://scripts/track.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-split_lobby-gd-W"><code>const <b>W</b> = <span class="val">preload(&quot;res://scripts/widgets.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-split_lobby-gd-WEAPONS"><code>const <b>WEAPONS</b> = <span class="val">[&quot;MG&quot;, &quot;Schrotspritze&quot;, &quot;Nietkanone&quot;]</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-split_lobby-gd-COLORS"><code>const <b>COLORS</b> = <span class="val">[Color(0.86, 0.45, 0.12), Color(0.2, 0.55, 0.85)]</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-split_lobby-gd-picks"><code>var <b>picks</b> = <span class="val">[[0, 0], [1, 1]]</span></code></dt><dd><p class="doc">Gemerkte Auswahl über mehrere Runden: je Spieler [Chassis-Index, Waffen-Index].</p></dd>
+<dt id="scripts-split_lobby-gd-track"><code>var <b>track</b> = <span class="val">0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-split_lobby-gd-laps"><code>var <b>laps</b> = <span class="val">3</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-split_lobby-gd-ai"><code>var <b>ai</b> = <span class="val">2</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-split_lobby-gd-previews"><code>var <b>previews</b>: Array = <span class="val">[]</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-split_lobby-gd-track_preview"><code>var <b>track_preview</b></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-split_lobby-gd-_ready"><code>func <b>_ready</b>() → void</code></dt><dd><p class="doc">Baut zwei Spielerspalten und die Renneinstellungen.</p></dd>
+<dt id="scripts-split_lobby-gd-_pick"><code>func <b>_pick</b>(i: int, pl: int, what: int) → void</code></dt><dd><p class="doc">Auswahl Wagen (what = 0) oder Waffe (what = 1) für Spieler <code>pl</code>. bind() hängt pl und what hinten an.</p></dd>
+<dt id="scripts-split_lobby-gd-_set_track"><code>func <b>_set_track</b>(i: int) → void</code></dt><dd><p class="doc">Strecke gewählt.</p></dd>
+<dt id="scripts-split_lobby-gd-_set_laps"><code>func <b>_set_laps</b>(i: int) → void</code></dt><dd><p class="doc">Rundenzahl gewählt.</p></dd>
+<dt id="scripts-split_lobby-gd-_set_ai"><code>func <b>_set_ai</b>(i: int) → void</code></dt><dd><p class="doc">Anzahl KI-Gegner gewählt.</p></dd>
+<dt id="scripts-split_lobby-gd-_update"><code>func <b>_update</b>() → void</code></dt><dd><p class="doc">Aktualisiert die Vorschauen.</p></dd>
+<dt id="scripts-split_lobby-gd-_go"><code>func <b>_go</b>() → void</code></dt><dd><p class="doc">Baut die Rennkonfiguration (KI vorne, Spieler hinten) und startet.</p></dd>
+</dl>
+</section><section class="script" id="scripts-track-gd">
+<h3><code>scripts/track.gd</code> <span class="ext">extends Node2D</span></h3>
+<p class="doc">Strecke: Mittellinie als geschlossene Catmull-Rom-Kurve, Asphalt, Reifenstapel, Kollisionswände und Wüsten-Deko. Alles wird per Code gezeichnet.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-track-gd-ROAD_W"><code>const <b>ROAD_W</b> = <span class="val">230.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-SPACING"><code>const <b>SPACING</b> = <span class="val">40.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-TRACKS"><code>const <b>TRACKS</b> = <span class="val">[ …</span></code></dt><dd><p class="doc">Streckenliste. &quot;pts&quot;: geschlossene Kontrollpunkte (Start bei Punkt 0 Richtung Punkt 1), &quot;theme&quot;: Schlüssel aus THEMES, &quot;desc&quot;: Kurzbeschreibung für die Werkstatt.</p></dd>
+<dt id="scripts-track-gd-THEMES"><code>const <b>THEMES</b> = <span class="val">{ …</span></code></dt><dd><p class="doc">Umgebungen: Bodenfarben, Deko-Auswahl und -Menge, Ölflecken auf der Fahrbahn.</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-track-gd-ground"><code>var <b>ground</b> = <span class="val">Color(0.79, 0.58, 0.36)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-shoulder"><code>var <b>shoulder</b> = <span class="val">Color(0.55, 0.4, 0.27)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-asphalt"><code>var <b>asphalt</b> = <span class="val">Color(0.24, 0.21, 0.19)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-theme_id"><code>var <b>theme_id</b> = <span class="val">&quot;sand&quot;</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-path"><code>var <b>path</b> = <span class="val">PackedVector2Array()</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-normals"><code>var <b>normals</b> = <span class="val">PackedVector2Array()</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-track_name"><code>var <b>track_name</b> = <span class="val">&quot;&quot;</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-bounds"><code>var <b>bounds</b> = <span class="val">Rect2()</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-hw"><code>var <b>hw</b> = <span class="val">ROAD_W * 0.5</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-specks"><code>var <b>specks</b>: Array = <span class="val">[]</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-decos"><code>var <b>decos</b>: Array = <span class="val">[]</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-track-gd-stains"><code>var <b>stains</b>: Array = <span class="val">[]</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-track-gd-compute"><code>func <b>compute</b>(idx: int) → void</code></dt><dd><p class="doc">Berechnet Mittellinie, Normalen, Umgebungsfarben und Begrenzungsrechteck der Strecke <code>idx</code>. Baut keine Nodes, kann daher auch in Tests verwendet werden.</p></dd>
+<dt id="scripts-track-gd-build"><code>func <b>build</b>(idx: int) → void</code></dt><dd><p class="doc">Baut die Strecke vollständig auf: Geometrie, Kollisionswände, Deko, Zeichnung.</p></dd>
+<dt id="scripts-track-gd-grid"><code>func <b>grid</b>(slot: int) → Array</code></dt><dd><p class="doc">Startaufstellung: [Position, Winkel, Pfadindex] für Startplatz <code>slot</code>.</p></dd>
+<dt id="scripts-track-gd-dist_to_path"><code>func <b>dist_to_path</b>(p: Vector2) → float</code></dt><dd><p class="doc">Kleinster Abstand eines Punkts zur Mittellinie (genähert über die Stützpunkte).</p></dd>
+<dt id="scripts-track-gd-preview_path"><code>static func <b>preview_path</b>(idx: int) → PackedVector2Array</code></dt><dd><p class="doc">Mittellinie einer Strecke berechnen, ohne sie aufzubauen (für die Vorschau in der Werkstatt).</p></dd>
+<dt id="scripts-track-gd-_catmull"><code>static func <b>_catmull</b>(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float) → Vector2</code></dt><dd><p class="doc">Catmull-Rom-Spline: Punkt bei Parameter t (0..1) zwischen p1 und p2.</p></dd>
+<dt id="scripts-track-gd-_spline"><code>static func <b>_spline</b>(pts: Array) → PackedVector2Array</code></dt><dd><p class="doc">Tastet die geschlossene Kontrollpunktliste mit 16 Punkten pro Abschnitt ab.</p></dd>
+<dt id="scripts-track-gd-_resample"><code>static func <b>_resample</b>(dense: PackedVector2Array, spacing: float) → PackedVector2Array</code></dt><dd><p class="doc">Verteilt Punkte einer geschlossenen Linie neu mit gleichmäßigem Abstand <code>spacing</code>.</p></dd>
+<dt id="scripts-track-gd-_make_walls"><code>func <b>_make_walls</b>() → void</code></dt><dd><p class="doc">Erzeugt die unsichtbaren Kollisionswände links und rechts als Segment-Kette (ConcavePolygonShape2D).</p></dd>
+<dt id="scripts-track-gd-_make_decor"><code>func <b>_make_decor</b>(idx: int) → void</code></dt><dd><p class="doc">Würfelt (mit festem Seed pro Strecke) Sandkörner, Deko neben der Strecke und Ölflecken.</p></dd>
+<dt id="scripts-track-gd-_quad"><code>func <b>_quad</b>(i: int, j: int, w: float, col: Color) → void</code></dt><dd><p class="doc">Zeichnet ein Fahrbahnviereck zwischen Stützpunkt i und j mit halber Breite w.</p></dd>
+<dt id="scripts-track-gd-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Zeichnet Boden, Deko, Bankett, Asphalt, Flecken, Mittelstreifen, Randsteine, Startlinie und Reifenstapel.</p></dd>
+<dt id="scripts-track-gd-_draw_deco"><code>func <b>_draw_deco</b>(d: Dictionary) → void</code></dt><dd><p class="doc">Zeichnet ein Deko-Objekt (Fels, Kaktus, Schädel, Fass, Wrack, Reifen, Brocken, Ölpumpe).</p></dd>
+</dl>
+</section><section class="script" id="scripts-widgets-gd">
+<h3><code>scripts/widgets.gd</code> <span class="ext">extends RefCounted</span></h3>
+<p class="doc">Gemeinsame UI-Bausteine für Menü, Lobbys und Werkstatt: Warnband, Logo-Banner, Wagen- und Streckenvorschau sowie Hilfsfunktionen zum Bauen von Oberflächen.</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="scripts-widgets-gd-CarArt"><code>const <b>CarArt</b> = <span class="val">preload(&quot;res://scripts/car_art.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-widgets-gd-TrackScript"><code>const <b>TrackScript</b> = <span class="val">preload(&quot;res://scripts/track.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-widgets-gd-column"><code>static func <b>column</b>(parent: Node, title: String, ratio: float = 1.0) → VBoxContainer</code></dt><dd><p class="doc">Spalte als Panel mit Überschrift; <code>ratio</code> steuert die relative Breite. Gibt die innere VBox zurück.</p></dd>
+<dt id="scripts-widgets-gd-heading"><code>static func <b>heading</b>(text: String, size: int) → Label</code></dt><dd><p class="doc">Überschrift in Titelschrift und Orange.</p></dd>
+<dt id="scripts-widgets-gd-button"><code>static func <b>button</b>(parent: Node, text: String, cb: Callable) → Button</code></dt><dd><p class="doc">Knopf, der sich ausdehnt und <code>cb</code> beim Drücken aufruft.</p></dd>
+<dt id="scripts-widgets-gd-options"><code>static func <b>options</b>(parent: Node, items: Array, selected: int, cb: Callable) → OptionButton</code></dt><dd><p class="doc">Auswahlliste mit Einträgen; <code>cb</code> bekommt den gewählten Index.</p></dd>
+<dt id="scripts-widgets-gd-backdrop"><code>static func <b>backdrop</b>(parent: Control) → void</code></dt><dd><p class="doc">Dunkler Hintergrund mit Warnband oben, füllt das ganze Fenster.</p></dd>
+<dt id="scripts-widgets-gd-draw_banner"><code>static func <b>draw_banner</b>(ci: CanvasItem, font: Font, sz: Vector2, background: bool) → void</code></dt><dd><p class="doc">Zeichnet das Logo-Banner (gehörnter Wagen, Titel, Slogan) in ein Rechteck der Größe <code>sz</code>.</p></dd>
+</dl>
+<div class="inner"><h4>Innere Klasse <code>HazardStripe</code> <span class="ext">extends Control</span></h4><p class="doc">Gelb-schwarzes Warnband (z. B. oben am Bildschirmrand).</p>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-widgets-gd-HazardStripe-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Schräge gelb-schwarze Streifen über die ganze Breite.</p></dd>
+</dl>
+</div>
+<div class="inner"><h4>Innere Klasse <code>CarPreview</code> <span class="ext">extends Control</span></h4><p class="doc">Wagenvorschau (vergrößert, leicht schräg).</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-widgets-gd-CarPreview-opts"><code>var <b>opts</b> = <span class="val">{}</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-widgets-gd-CarPreview-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Vergrößerter Wagen in der Mitte.</p></dd>
+</dl>
+</div>
+<div class="inner"><h4>Innere Klasse <code>TrackPreview</code> <span class="ext">extends Control</span></h4><p class="doc">Streckenvorschau: Mittellinie in den Farben der Umgebung.</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-widgets-gd-TrackPreview-idx"><code>var <b>idx</b> = <span class="val">-1</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="scripts-widgets-gd-TrackPreview-pts"><code>var <b>pts</b> = <span class="val">PackedVector2Array()</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-widgets-gd-TrackPreview-set_track"><code>func <b>set_track</b>(i: int) → void</code></dt><dd><p class="doc">Wechselt die angezeigte Strecke.</p></dd>
+<dt id="scripts-widgets-gd-TrackPreview-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Skaliert die Mittellinie in das Feld und zeichnet sie in den Farben der Umgebung.</p></dd>
+</dl>
+</div>
+<div class="inner"><h4>Innere Klasse <code>Banner</code> <span class="ext">extends Control</span></h4><p class="doc">Logo-Banner als Control (passt sich der Größe an).</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="scripts-widgets-gd-Banner-background"><code>var <b>background</b> = <span class="val">false</span></code></dt><dd><p class="doc">Mit eigenem dunklen Hintergrund und Warnbändern zeichnen.</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="scripts-widgets-gd-Banner-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Zeichnet das Banner in die aktuelle Größe.</p></dd>
+</dl>
+</div>
+</section><section class="script" id="tools-check_scripts-gd">
+<h3><code>tools/check_scripts.gd</code> <span class="ext">extends SceneTree</span></h3>
+<p class="doc">Kompiliert alle Skripte in scripts/ und tools/ (nach dem Laden der Autoloads) und meldet Fehler. Aufruf:  godot --headless --path . --script res://tools/check_scripts.gd</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="tools-check_scripts-gd-done"><code>var <b>done</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="tools-check_scripts-gd-_process"><code>func <b>_process</b>(_d)</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+</section><section class="script" id="tools-check_tracks-gd">
+<h3><code>tools/check_tracks.gd</code> <span class="ext">extends SceneTree</span></h3>
+<p class="doc">Prüft alle Strecken: kleinster Kurvenradius (soll &gt;= 150 px) und kleinster Abstand nicht benachbarter Streckenteile (soll &gt;= 330 px). Gibt enge Stellen mit Koordinaten aus. Aufruf:  godot --headless --path . --script res://tools/check_tracks.gd</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="tools-check_tracks-gd-MIN_RADIUS"><code>const <b>MIN_RADIUS</b> = <span class="val">150.0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-check_tracks-gd-MIN_GAP"><code>const <b>MIN_GAP</b> = <span class="val">330.0</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="tools-check_tracks-gd-_init"><code>func <b>_init</b>() → void</code></dt><dd><p class="doc">Berechnet für jede Strecke Radius und Abstand und beendet sich mit Fehlercode, wenn eine Grenze verletzt ist.</p></dd>
+</dl>
+</section><section class="script" id="tools-logo-gd">
+<h3><code>tools/logo.gd</code> <span class="ext">extends SceneTree</span></h3>
+<p class="doc">Rendert Logo-Banner (docs/logo.png) und App-Icon (icon.png) mit der Spielgrafik. Aufruf:  godot --path . --script res://tools/logo.gd</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="tools-logo-gd-CarArt"><code>const <b>CarArt</b> = <span class="val">preload(&quot;res://scripts/car_art.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="tools-logo-gd-frame"><code>var <b>frame</b> = <span class="val">0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-logo-gd-vp_banner"><code>var <b>vp_banner</b>: SubViewport</code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-logo-gd-vp_icon"><code>var <b>vp_icon</b>: SubViewport</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="tools-logo-gd-_initialize"><code>func <b>_initialize</b>() → void</code></dt><dd><p class="doc">Legt je einen SubViewport für Banner und Icon an.</p></dd>
+<dt id="tools-logo-gd-_make_vp"><code>func <b>_make_vp</b>(sz: Vector2i, drawer: Node2D) → SubViewport</code></dt><dd><p class="doc">SubViewport mit transparentem Hintergrund und Zeichen-Node.</p></dd>
+<dt id="tools-logo-gd-_process"><code>func <b>_process</b>(_d: float) → bool</code></dt><dd><p class="doc">Speichert nach einigen Frames beide Bilder und beendet sich.</p></dd>
+</dl>
+<div class="inner"><h4>Innere Klasse <code>Banner</code> <span class="ext">extends Node2D</span></h4>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="tools-logo-gd-Banner-font"><code>var <b>font</b>: Font</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="tools-logo-gd-Banner-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Banner: Warnbänder, Staubwolke, gehörnter Wagen, Titel und Slogan.</p></dd>
+</dl>
+</div>
+<div class="inner"><h4>Innere Klasse <code>Icon</code> <span class="ext">extends Node2D</span></h4>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="tools-logo-gd-Icon-font"><code>var <b>font</b>: Font</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="tools-logo-gd-Icon-_draw"><code>func <b>_draw</b>() → void</code></dt><dd><p class="doc">Rundes Icon mit Warnring und gehörntem Wagen.</p></dd>
+</dl>
+</div>
+</section><section class="script" id="tools-net_test-gd">
+<h3><code>tools/net_test.gd</code> <span class="ext">extends SceneTree</span></h3>
+<p class="doc">Netzwerktest mit zwei Instanzen auf diesem Rechner. Beide Wagen fahren per Autopilot. Aufruf (zwei Terminals): godot --headless --path . --max-fps 60 --script res://tools/net_test.gd -- host godot --headless --path . --max-fps 60 --script res://tools/net_test.gd -- client</p>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="tools-net_test-gd-main"><code>var <b>main</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-net_test-gd-net"><code>var <b>net</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-net_test-gd-role"><code>var <b>role</b> = <span class="val">&quot;host&quot;</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-net_test-gd-frame"><code>var <b>frame</b> = <span class="val">0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-net_test-gd-started"><code>var <b>started</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-net_test-gd-race"><code>var <b>race</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-net_test-gd-done_at"><code>var <b>done_at</b> = <span class="val">0</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="tools-net_test-gd-_initialize"><code>func <b>_initialize</b>()</code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-net_test-gd-_process"><code>func <b>_process</b>(_d)</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+</section><section class="script" id="tools-screenshots-gd">
+<h3><code>tools/screenshots.gd</code> <span class="ext">extends SceneTree</span></h3>
+<p class="doc">Erzeugt Werbe-Screenshots aus dem echten Spiel nach docs/screenshots/. Aufruf (mit Fenster, nicht headless):  godot --path . --fixed-fps 60 --script res://tools/screenshots.gd</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="tools-screenshots-gd-Items"><code>const <b>Items</b> = <span class="val">preload(&quot;res://scripts/items.gd&quot;)</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-screenshots-gd-OUT"><code>const <b>OUT</b> = <span class="val">&quot;res://docs/screenshots/&quot;</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-screenshots-gd-SHOTS"><code>const <b>SHOTS</b> = <span class="val">[ …</span></code></dt><dd><p class="doc">[Dateiname, Streckenindex, Chassis, Sekunden nach Start, Extra-Aktion]</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="tools-screenshots-gd-main"><code>var <b>main</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-screenshots-gd-game"><code>var <b>game</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-screenshots-gd-frame"><code>var <b>frame</b> = <span class="val">0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-screenshots-gd-idx"><code>var <b>idx</b> = <span class="val">-2</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-screenshots-gd-race"><code>var <b>race</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-screenshots-gd-t0"><code>var <b>t0</b> = <span class="val">0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-screenshots-gd-did_extra"><code>var <b>did_extra</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="tools-screenshots-gd-_initialize"><code>func <b>_initialize</b>() → void</code></dt><dd><p class="doc">Lädt das Hauptmenü und setzt einen festen Seed. Gespeichert wird in eine Testdatei, damit der echte Spielstand unangetastet bleibt.</p></dd>
+<dt id="tools-screenshots-gd-_shot"><code>func <b>_shot</b>(name: String) → void</code></dt><dd><p class="doc">Speichert das aktuelle Bild auf 1280×720 skaliert.</p></dd>
+<dt id="tools-screenshots-gd-_process"><code>func <b>_process</b>(_d: float) → bool</code></dt><dd><p class="doc">Ablauf: Hauptmenü, Werkstatt mit Beispielbeute und Ligatabelle, dann je Eintrag in SHOTS ein Kampagnenrennen mit Autopilot, optionaler Explosion oder Beute und Aufnahme; danach der Ergebnisbildschirm und ein Splitscreen-Rennen.</p></dd>
+</dl>
+</section><section class="script" id="tools-smoke_test-gd">
+<h3><code>tools/smoke_test.gd</code> <span class="ext">extends SceneTree</span></h3>
+<p class="doc">Rauchtest: spielt Kampagnenrennen mit Autopilot (über Liga-Grenzen hinweg, wechselnde Chassis) und danach ein Splitscreen-Rennen mit zwei Autopilot-Spielern. Gibt Ergebnisse aus. Aufruf:  godot --headless --path . --fixed-fps 60 --script res://tools/smoke_test.gd [-- RENNEN]</p>
+<h4>Konstanten</h4><dl class="members">
+<dt id="tools-smoke_test-gd-CHASSIS"><code>const <b>CHASSIS</b> = <span class="val">[&quot;rostlaube&quot;, &quot;buggy&quot;, &quot;pickup&quot;, &quot;hearse&quot;, &quot;truck&quot;]</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Eigenschaften</h4><dl class="members">
+<dt id="tools-smoke_test-gd-main"><code>var <b>main</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-smoke_test-gd-game"><code>var <b>game</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-smoke_test-gd-frame"><code>var <b>frame</b> = <span class="val">0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-smoke_test-gd-race"><code>var <b>race</b></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-smoke_test-gd-races_done"><code>var <b>races_done</b> = <span class="val">0</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-smoke_test-gd-campaign_races"><code>var <b>campaign_races</b> = <span class="val">6</span></code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-smoke_test-gd-split_done"><code>var <b>split_done</b> = <span class="val">false</span></code></dt><dd><p class=doc>–</p></dd>
+</dl>
+<h4>Funktionen</h4><dl class="members">
+<dt id="tools-smoke_test-gd-_initialize"><code>func <b>_initialize</b>()</code></dt><dd><p class=doc>–</p></dd>
+<dt id="tools-smoke_test-gd-_process"><code>func <b>_process</b>(_d)</code></dt><dd><p class=doc>–</p></dd>
+</dl>
+</section>
+<footer>Teufelswagen · MIT-Lizenz · erzeugt mit tools/gen_docs.py</footer>
+</main></div></body></html>
